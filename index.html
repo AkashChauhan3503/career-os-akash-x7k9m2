@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career OS</title>
+<style>
+/* ============ LOGIN GATE ============ */
+#loginGate { position: fixed; inset: 0; background: linear-gradient(135deg, #0a0d12 0%, #1a1f2e 100%); display: flex; align-items: center; justify-content: center; z-index: 9999; animation: fadeIn 0.3s ease; }
+#loginGate.hidden { display: none; }
+.login-box { background: #11161d; border: 1px solid #232b37; border-radius: 16px; padding: 36px 32px; width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; justify-content: center; }
+.login-mark { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 16px; }
+.login-title { color: #e6ebf2; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.login-subtitle { color: #6b7686; font-size: 0.8rem; font-weight: 500; margin-top: 2px; }
+.login-box .login-heading { color: #e6ebf2; font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; text-align: center; }
+.login-box .login-tagline { color: #8892a0; font-size: 0.82rem; text-align: center; margin-bottom: 22px; }
+.login-input-wrap { position: relative; margin-bottom: 14px; }
+.login-input { width: 100%; padding: 12px 14px; background: #0a0d12; border: 1px solid #232b37; border-radius: 8px; color: #e6ebf2; font-size: 0.92rem; font-family: inherit; transition: border 0.15s; }
+.login-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.login-input.error { border-color: #ef4444; animation: shake 0.4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.login-remember { display: flex; align-items: center; gap: 8px; color: #a0aab8; font-size: 0.82rem; margin-bottom: 16px; cursor: pointer; user-select: none; }
+.login-remember input { accent-color: #3b82f6; cursor: pointer; }
+.login-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s; font-family: inherit; }
+.login-btn:hover { opacity: 0.92; }
+.login-btn:active { transform: scale(0.98); }
+.login-error { color: #ef4444; font-size: 0.8rem; text-align: center; margin-top: 10px; min-height: 16px; font-weight: 500; }
+.login-footer { color: #6b7686; font-size: 0.7rem; text-align: center; margin-top: 20px; letter-spacing: 0.02em; }
+body.locked { overflow: hidden; }
+body.locked > *:not(#loginGate) { filter: blur(8px); pointer-events: none; user-select: none; }
+
+
+:root {
+  --bg: #fafbfc; --surface: #ffffff; --surface-2: #f3f5f7; --surface-3: #e8ebef;
+  --border: #e1e5ea; --border-strong: #c5cbd3;
+  --text: #0f1419; --text-2: #4a5360; --text-3: #8892a0;
+  --accent: #2563eb; --accent-2: #1e40af; --accent-soft: rgba(37,99,235,0.1);
+  --success: #059669; --success-soft: rgba(5,150,105,0.1);
+  --warn: #d97706; --warn-soft: rgba(217,119,6,0.1);
+  --danger: #dc2626; --danger-soft: rgba(220,38,38,0.1);
+  --info: #0891b2; --info-soft: rgba(8,145,178,0.1);
+  --purple: #7c3aed; --purple-soft: rgba(124,58,237,0.1);
+  --shadow-sm: 0 1px 2px rgba(15,20,25,0.04);
+  --shadow: 0 1px 3px rgba(15,20,25,0.06), 0 1px 2px rgba(15,20,25,0.04);
+  --shadow-lg: 0 4px 12px rgba(15,20,25,0.08);
+  --radius: 10px; --radius-sm: 6px; --radius-lg: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --tx-xs: 0.72rem; --tx-sm: 0.82rem; --tx-base: 0.92rem; --tx-md: 1rem; --tx-lg: 1.15rem; --tx-xl: 1.4rem; --tx-2xl: 1.85rem;
+}
+[data-theme="dark"] {
+  --bg: #0a0d12; --surface: #11161d; --surface-2: #161c25; --surface-3: #1f2733;
+  --border: #232b37; --border-strong: #2f3947;
+  --text: #e6ebf2; --text-2: #a0aab8; --text-3: #6b7686;
+  --accent: #3b82f6; --accent-2: #60a5fa; --accent-soft: rgba(59,130,246,0.15);
+  --success: #10b981; --success-soft: rgba(16,185,129,0.15);
+  --warn: #f59e0b; --warn-soft: rgba(245,158,11,0.15);
+  --danger: #ef4444; --danger-soft: rgba(239,68,68,0.15);
+  --info: #06b6d4; --info-soft: rgba(6,182,212,0.15);
+  --purple: #a78bfa; --purple-soft: rgba(167,139,250,0.15);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.5);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 15px; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* Focus visible */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [contenteditable]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm);
+}
+
+/* ============ TOP HEADER ============ */
+.app-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 14px; }
+.brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.brand .tag { font-size: var(--tx-xs); color: var(--text-3); font-weight: 500; }
+.header-actions { display: flex; gap: 6px; align-items: center; }
+.icon-btn { padding: 7px 12px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-2); font-size: var(--tx-xs); font-weight: 600; transition: all 0.15s; border: 1px solid transparent; }
+.icon-btn:hover { background: var(--surface-3); color: var(--text); }
+.icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* ============ FOCUS BAR ============ */
+.focus-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
+.focus-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.focus-label { font-size: 0.65rem; text-transform: uppercase; color: var(--text-3); font-weight: 700; letter-spacing: 0.06em; }
+.focus-value { font-size: var(--tx-sm); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.focus-value.editable { padding: 2px 6px; margin-left: -6px; border-radius: 4px; cursor: text; transition: background 0.15s; min-height: 22px; }
+.focus-value.editable:hover { background: var(--surface-2); }
+.focus-value.editable:focus { background: var(--surface-2); outline: none; white-space: normal; overflow: visible; }
+.focus-value.weak { color: var(--danger); }
+.focus-value.strong { color: var(--success); }
+.focus-value.warn { color: var(--warn); }
+
+/* ============ TAB NAV ============ */
+.tab-nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; overflow-x: auto; scrollbar-width: none; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab { padding: 12px 16px; font-size: var(--tx-sm); font-weight: 600; color: var(--text-3); border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab .tab-badge { display: inline-block; min-width: 18px; padding: 1px 6px; margin-left: 6px; border-radius: 9px; font-size: 0.65rem; font-weight: 700; background: var(--danger); color: #fff; text-align: center; }
+
+/* ============ MAIN ============ */
+.main { max-width: 1440px; margin: 0 auto; padding: 22px; }
+.tab-content { display: none; animation: fadeIn 0.2s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ============ CARDS ============ */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+.card-title { font-size: var(--tx-md); font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.card-subtitle { font-size: var(--tx-sm); color: var(--text-3); margin-top: 2px; }
+.card-actions { display: flex; gap: 6px; }
+
+/* ============ GRIDS ============ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+/* ============ STAT CARDS ============ */
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: var(--text); letter-spacing: -0.02em; }
+.stat-label { font-size: 0.68rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-top: 6px; }
+.stat-trend { font-size: var(--tx-xs); font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+.stat-trend.up { background: var(--success-soft); color: var(--success); }
+.stat-trend.down { background: var(--danger-soft); color: var(--danger); }
+.stat-trend.neutral { background: var(--surface-3); color: var(--text-3); }
+.stat-bar { margin-top: 10px; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+.stat-bar > div { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+/* ============ PROGRESS BAR ============ */
+.bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; transition: width 0.5s ease; border-radius: 3px; }
+.bar-fill.accent { background: var(--accent); }
+.bar-fill.success { background: var(--success); }
+.bar-fill.warn { background: var(--warn); }
+.bar-fill.danger { background: var(--danger); }
+.bar-fill.purple { background: var(--purple); }
+
+/* ============ BADGES ============ */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; line-height: 1.5; }
+.badge-accent { background: var(--accent-soft); color: var(--accent); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-info { background: var(--info-soft); color: var(--info); }
+.badge-purple { background: var(--purple-soft); color: var(--purple); }
+.badge-neutral { background: var(--surface-3); color: var(--text-2); }
+.badge-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ============ COLLAPSIBLE ============ */
+.collapse-head { cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: var(--surface-2); border-radius: var(--radius-sm); margin-bottom: 6px; border: 1px solid var(--border); transition: all 0.15s; }
+.collapse-head:hover { border-color: var(--border-strong); }
+.collapse-head .arrow { transition: transform 0.2s; font-size: 0.7rem; color: var(--text-3); }
+.collapse-head.open .arrow { transform: rotate(90deg); }
+.collapse-body { display: none; padding: 8px 0 14px 14px; border-left: 2px solid var(--border); margin-left: 14px; }
+.collapse-body.open { display: block; }
+
+/* ============ CHECKLIST ============ */
+.check-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--radius-sm); transition: background 0.12s; }
+.check-item:hover { background: var(--surface-2); }
+.check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.check-item label { cursor: pointer; font-size: var(--tx-sm); flex: 1; line-height: 1.4; }
+.check-item.done label { text-decoration: line-through; color: var(--text-3); }
+.check-item.in-progress label::before { content: '* '; color: var(--warn); font-weight: bold; }
+
+/* ============ FORMS ============ */
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field label { font-size: var(--tx-xs); font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
+input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea, select {
+  padding: 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--text); font-size: var(--tx-sm); transition: border 0.15s; width: 100%;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+select { cursor: pointer; }
+
+/* ============ BUTTONS ============ */
+.btn { padding: 8px 16px; border-radius: var(--radius-sm); font-size: var(--tx-sm); font-weight: 600; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-2); }
+.btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: var(--tx-xs); }
+.btn-icon { padding: 6px; min-width: 28px; justify-content: center; }
+
+/* ============ TABLE ============ */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: var(--tx-sm); }
+th { background: var(--surface-2); padding: 9px 12px; text-align: left; font-weight: 700; color: var(--text-2); font-size: var(--tx-xs); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-2); }
+
+/* ============ SKILLS / RADAR ============ */
+.skill-row { display: grid; grid-template-columns: 150px 1fr 1fr 1fr 1fr 60px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.skill-row:last-child { border-bottom: none; }
+.skill-row .skill-name { font-size: var(--tx-sm); font-weight: 600; }
+.skill-row select { padding: 4px 8px; font-size: var(--tx-xs); }
+.skill-row .skill-overall { text-align: center; font-weight: 700; color: var(--accent); font-size: var(--tx-base); }
+.skill-head { display: grid; grid-template-columns: 150px 1fr 1fr 1fr 1fr 60px; gap: 8px; padding: 6px 0; font-size: 0.65rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.skill-head > div { text-align: center; }
+.skill-head > div:first-child { text-align: left; }
+.radar-wrap { display: flex; justify-content: center; padding: 14px 0; }
+
+/* ============ HABIT RINGS ============ */
+.habit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.habit { text-align: center; }
+.habit .ring { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--tx-sm); margin: 0 auto 6px; position: relative; }
+.habit .ring::after { content: ''; position: absolute; inset: 6px; background: var(--surface); border-radius: 50%; }
+.habit .ring span { position: relative; z-index: 1; }
+.habit .ring-label { font-size: var(--tx-xs); color: var(--text-2); font-weight: 600; }
+.habit .ring-target { font-size: 0.65rem; color: var(--text-3); }
+
+/* ============ AT RISK & ACTIONS ============ */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); border-left: 3px solid var(--danger); background: var(--danger-soft); }
+.alert-item.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.alert-item.info { border-left-color: var(--info); background: var(--info-soft); }
+.alert-item .alert-icon { font-size: var(--tx-md); }
+.alert-item .alert-text { flex: 1; font-size: var(--tx-sm); }
+.alert-item .alert-text strong { display: block; margin-bottom: 2px; }
+.alert-item .alert-text small { color: var(--text-3); font-size: var(--tx-xs); }
+.empty-state { text-align: center; padding: 28px 14px; color: var(--text-3); font-size: var(--tx-sm); }
+
+/* ============ JOURNAL ============ */
+.journal-entry { padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 10px; }
+.journal-meta { font-size: var(--tx-xs); color: var(--text-3); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.journal-type { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.05em; }
+.journal-content { font-size: var(--tx-sm); white-space: pre-wrap; line-height: 1.5; }
+
+/* ============ THINK BOX ============ */
+.think-box { background: linear-gradient(135deg, var(--accent-soft), var(--purple-soft)); border-radius: var(--radius-sm); padding: 12px 14px; margin: 10px 0; border: 1px solid var(--border); }
+.think-box h4 { font-size: var(--tx-xs); color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.think-box ol { padding-left: 18px; font-size: var(--tx-sm); color: var(--text-2); }
+.think-box ol li { margin-bottom: 3px; line-height: 1.45; }
+
+/* ============ PROMPT BOX ============ */
+.prompt-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-family: var(--mono); font-size: var(--tx-xs); white-space: pre-wrap; color: var(--text-2); margin: 6px 0 14px; line-height: 1.55; max-height: 280px; overflow-y: auto; }
+
+/* ============ ROLE READINESS ============ */
+.role-card { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+.role-name { font-size: var(--tx-md); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.role-readiness { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+.role-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-top: 8px; }
+.role-skill { font-size: var(--tx-xs); display: flex; justify-content: space-between; padding: 4px 8px; background: var(--surface-2); border-radius: 4px; }
+.role-skill .gap { color: var(--danger); font-weight: 700; }
+.role-skill .ok { color: var(--success); font-weight: 700; }
+
+/* ============ PROJECT CARD ============ */
+.project-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+.project-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.project-title { font-size: var(--tx-md); font-weight: 700; }
+.project-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.project-section { margin-top: 12px; }
+.project-section h4 { font-size: var(--tx-xs); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; font-weight: 700; }
+
+/* ============ FILTER PILLS ============ */
+.pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.pill { padding: 5px 12px; border-radius: 999px; font-size: var(--tx-xs); font-weight: 600; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
+.pill:hover { border-color: var(--border-strong); }
+.pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ============ QUICK LOG BAR ============ */
+.quick-log { display: grid; grid-template-columns: 130px 70px 70px 70px 70px 1fr auto; gap: 8px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 14px; align-items: end; }
+.quick-log .field { margin-bottom: 0; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1100px) {
+  .focus-bar { grid-template-columns: repeat(4, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+  .focus-bar { grid-template-columns: repeat(2, 1fr); padding: 12px; }
+  .app-header { padding: 12px 14px; }
+  .main { padding: 14px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .skill-row, .skill-head { grid-template-columns: 110px 1fr 1fr 1fr 1fr 50px; gap: 4px; font-size: var(--tx-xs); }
+  .quick-log { grid-template-columns: 1fr 1fr; }
+  .habit-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .focus-bar { grid-template-columns: 1fr 1fr; }
+  .tab { padding: 11px 10px; font-size: var(--tx-xs); }
+}
+
+/* ============ PRINT ============ */
+@media print {
+  .app-header, .tab-nav, button, .btn, .icon-btn, input, select, textarea, .quick-log { display: none !important; }
+  .tab-content { display: block !important; page-break-inside: avoid; }
+  .collapse-body { display: block !important; }
+  body { background: #fff; color: #000; }
+  .card, .project-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+}
+
+/* ============ HELPERS ============ */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.text-sm { font-size: var(--tx-sm); }
+.text-xs { font-size: var(--tx-xs); }
+.text-muted { color: var(--text-3); }
+.fw-bold { font-weight: 700; }
+.text-center { text-align: center; }
+.flex-1 { flex: 1; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.no-wrap { white-space: nowrap; }
+</style>
+</head>
+<body class="locked">
+
+<!-- ============ LOGIN GATE ============ -->
+<div id="loginGate">
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-mark">OS</div>
+      <div>
+        <div class="login-title">Career OS</div>
+        <div class="login-subtitle">Akash's private workspace</div>
+      </div>
+    </div>
+    <div class="login-heading">Authentication Required</div>
+    <div class="login-tagline">Enter password to access your dashboard</div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="login-input-wrap">
+        <input type="password" id="loginPassword" class="login-input" placeholder="Password" autocomplete="current-password" autofocus required>
+      </div>
+      <label class="login-remember">
+        <input type="checkbox" id="loginRemember" checked>
+        <span>Remember me for 30 days</span>
+      </label>
+      <button type="submit" class="login-btn">Unlock Dashboard</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <div class="login-footer">Career OS v2 &middot; Private Access</div>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">OS</div>
+    <div>
+      <h1>Career OS <span style="color: var(--text-3); font-weight: 500;">v2</span></h1>
+      <div class="tag">Tech + Finance + HFT mastery operating system</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">Theme</button>
+    <button class="icon-btn" onclick="exportData()" title="Download backup JSON">Export</button>
+    <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Restore from JSON">Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="icon-btn danger" onclick="resetData()" title="Reset all data">Reset</button>
+    <button class="icon-btn" onclick="lockDashboard()" title="Lock dashboard">Lock</button>
+  </div>
+</header>
+
+<!-- ============ FOCUS BAR ============ -->
+<section class="focus-bar" id="focusBar">
+  <div class="focus-cell"><span class="focus-label">Phase</span><span class="focus-value" id="fPhase">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Today's Priority</span><span class="focus-value editable" id="fPriority" contenteditable="true" onblur="saveFocus()" data-key="priority">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Today's One Win</span><span class="focus-value editable" id="fOneWin" contenteditable="true" onblur="saveFocus()" data-key="oneWin">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Bottleneck</span><span class="focus-value editable warn" id="fBottleneck" contenteditable="true" onblur="saveFocus()" data-key="bottleneck">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Next Milestone</span><span class="focus-value editable" id="fMilestone" contenteditable="true" onblur="saveFocus()" data-key="milestone">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Weakest Skill</span><span class="focus-value weak" id="fWeak">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Strongest Skill</span><span class="focus-value strong" id="fStrong">-</span></div>
+  <div class="focus-cell"><span class="focus-label">Streak</span><span class="focus-value" id="fStreak">0d</span></div>
+</section>
+
+<!-- ============ TABS ============ -->
+<nav class="tab-nav" id="tabNav">
+  <div class="tab active" data-tab="dashboard">Dashboard</div>
+  <div class="tab" data-tab="roadmap">Roadmap</div>
+  <div class="tab" data-tab="daily">Daily Log</div>
+  <div class="tab" data-tab="weekly">Weekly Review</div>
+  <div class="tab" data-tab="skills">Skills</div>
+  <div class="tab" data-tab="projects">Projects</div>
+  <div class="tab" data-tab="revision">Revision <span class="tab-badge" id="tabBadgeRevision" style="display:none">0</span></div>
+  <div class="tab" data-tab="interview">Interview OS</div>
+  <div class="tab" data-tab="growth">Growth & Career</div>
+  <div class="tab" data-tab="journal">Journal</div>
+  <div class="tab" data-tab="resources">Resources</div>
+</nav>
+
+<main class="main">
+
+<!-- ============ DASHBOARD ============ -->
+<section class="tab-content active" id="tab-dashboard">
+  <div class="grid-4" id="dashStats"></div>
+
+  <div class="grid-2 mt-4">
+    <div class="card">
+      <div class="card-header"><div class="card-title">At Risk &amp; Bottlenecks</div></div>
+      <div class="alert-list" id="atRiskList"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Next 3 Actions</div><div class="card-subtitle text-xs">Auto-derived from priorities</div></div>
+      <div class="alert-list" id="nextActions"></div>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-4">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Phase Progress</div></div>
+      <div id="phaseProgress"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Today's Routine</div><div class="card-subtitle text-xs">Tech 1.5h / Fin 1.5h / Proj 1h / Rev 0.5h</div></div>
+      <div class="habit-grid" id="habitGrid"></div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header"><div class="card-title">Monthly Study Hours</div></div>
+    <canvas id="monthlyChart" height="180"></canvas>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="tab-content" id="tab-roadmap">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">12-Month Roadmap</div>
+        <div class="card-subtitle">Filter, expand, and check off as you complete. Use thinking framework for every module.</div>
+      </div>
+    </div>
+    <div class="pills" id="roadmapFilters">
+      <span class="pill active" data-filter="cat" data-value="all">All</span>
+      <span class="pill" data-filter="cat" data-value="tech">Tech</span>
+      <span class="pill" data-filter="cat" data-value="finance">Finance</span>
+      <span class="pill" data-filter="cat" data-value="project">Projects</span>
+      <span style="border-left: 1px solid var(--border); margin: 0 6px;"></span>
+      <span class="pill active" data-filter="status" data-value="all">All Status</span>
+      <span class="pill" data-filter="status" data-value="0">Not Started</span>
+      <span class="pill" data-filter="status" data-value="1">In Progress</span>
+      <span class="pill" data-filter="status" data-value="2">Completed</span>
+      <span style="border-left: 1px solid var(--border); margin: 0 6px;"></span>
+      <span class="pill active" data-filter="priority" data-value="all">All Priority</span>
+      <span class="pill" data-filter="priority" data-value="high">High</span>
+    </div>
+    <div id="roadmapContainer"></div>
+  </div>
+</section>
+
+<!-- ============ DAILY LOG ============ -->
+<section class="tab-content" id="tab-daily">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Quick Log (today)</div><div class="card-subtitle text-xs">2-second logging</div></div>
+    <div class="quick-log">
+      <div class="field"><label>Date</label><input type="date" id="qlDate"></div>
+      <div class="field"><label>Tech (h)</label><input type="number" id="qlTech" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Fin (h)</label><input type="number" id="qlFin" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Proj (h)</label><input type="number" id="qlProj" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Rev (h)</label><input type="number" id="qlRev" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>One-line note (optional)</label><input type="text" id="qlNote" placeholder="What did you actually move forward today?"></div>
+      <button class="btn btn-primary" onclick="quickLog()">Log</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Detailed Entry</div><div class="card-subtitle text-xs">Full tracking with planned vs done</div></div>
+    <div class="grid-3">
+      <div class="field"><label>Date</label><input type="date" id="dDate"></div>
+      <div class="field"><label>Energy / Focus (1-5)</label><input type="number" id="dEnergy" min="1" max="5" value="3"></div>
+      <div class="field"><label>Productivity Quality (1-5)</label><input type="number" id="dQuality" min="1" max="5" value="3"></div>
+    </div>
+    <div class="grid-4">
+      <div class="field"><label>Tech (h)</label><input type="number" id="dTech" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Finance (h)</label><input type="number" id="dFin" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Project (h)</label><input type="number" id="dProj" step="0.5" min="0" value="0"></div>
+      <div class="field"><label>Revision (h)</label><input type="number" id="dRev" step="0.5" min="0" value="0"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Tech topic</label><input type="text" id="dTechTopic" placeholder="Specific topic studied"></div>
+      <div class="field"><label>Finance topic</label><input type="text" id="dFinTopic" placeholder="Specific topic studied"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Planned (what was the plan?)</label><textarea id="dPlanned" rows="2"></textarea></div>
+      <div class="field"><label>Actual outcome (what happened?)</label><textarea id="dActual" rows="2"></textarea></div>
+    </div>
+    <button class="btn btn-primary" onclick="addDailyLog()">Save Detailed Entry</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Daily Log History</div></div>
+    <div class="table-wrap"><table id="dailyTable"><thead><tr><th>Date</th><th>Tech</th><th>Fin</th><th>Proj</th><th>Rev</th><th>Total</th><th>Energy</th><th>Quality</th><th>Topic</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ WEEKLY REVIEW ============ -->
+<section class="tab-content" id="tab-weekly">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Add Weekly Review</div><div class="card-subtitle text-xs">Brutal honesty &gt; nice notes</div></div>
+    <div class="grid-2">
+      <div class="field"><label>Week label</label><input type="text" id="wWeek" placeholder="e.g., Week 12"></div>
+      <div class="field"><label>Date range</label><input type="text" id="wDate" placeholder="14 Apr - 20 Apr"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>What I actually shipped (output, not effort)</label><textarea id="wShipped" rows="3" placeholder="Concrete outputs only — code, projects, written notes, completed topics..."></textarea></div>
+      <div class="field"><label>What was fake productivity</label><textarea id="wFake" rows="3" placeholder="Watching tutorials without coding? Reading without revision? Be honest..."></textarea></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Bottleneck this week</label><textarea id="wBottleneck" rows="2" placeholder="What single thing held you back the most?"></textarea></div>
+      <div class="field"><label>Top constraint next week</label><textarea id="wConstraint" rows="2" placeholder="What ONE thing must be solved to unlock next week?"></textarea></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>What I learned (real understanding)</label><textarea id="wLearned" rows="2"></textarea></div>
+      <div class="field"><label>What I struggled with</label><textarea id="wStruggled" rows="2"></textarea></div>
+    </div>
+    <div class="field"><label>Stop / Continue / Improve</label><textarea id="wSCI" rows="3" placeholder="STOP: ...\nCONTINUE: ...\nIMPROVE: ..."></textarea></div>
+    <div class="field"><label>Next week goals (max 3)</label><textarea id="wGoals" rows="2"></textarea></div>
+    <button class="btn btn-primary" onclick="addWeekly()">Save Weekly Review</button>
+  </div>
+  <div id="weeklyList"></div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section class="tab-content" id="tab-skills">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Evidence-Based Skill Tracking</div>
+        <div class="card-subtitle text-xs">Knowledge: theory understood. Application: built something with it. Recall: can explain in 60 sec. Proof: # of artifacts (code, notes, problems solved).</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="saveSkillSnapshot()">Save Snapshot</button>
+    </div>
+    <div class="skill-head">
+      <div>Skill</div><div>Knowledge</div><div>Application</div><div>Recall</div><div>Evidence</div><div>Overall</div>
+    </div>
+    <div id="skillSliders"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Skill Radar</div></div>
+      <div class="radar-wrap"><canvas id="radarChart" width="380" height="380"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Analysis</div></div>
+      <h3 style="font-size: var(--tx-sm); margin-bottom: 6px; color: var(--danger)">Weakest (Need Focus)</h3>
+      <div id="weakAreas"></div>
+      <div class="divider"></div>
+      <h3 style="font-size: var(--tx-sm); margin-bottom: 6px; color: var(--success)">Strongest</h3>
+      <div id="strongAreas"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section class="tab-content" id="tab-projects">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Projects (Portfolio Track)</div>
+      <div class="card-subtitle text-xs">Each project = portfolio piece + interview talking point + skill evidence</div>
+    </div>
+  </div>
+  <div id="projectList"></div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section class="tab-content" id="tab-revision">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Active Recall Tracker</div>
+        <div class="card-subtitle text-xs">Spaced repetition with active recall checks. Track what you can actually explain and apply.</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Topic</label><input type="text" id="rTopic" placeholder="e.g., Order Book Mechanics"></div>
+      <div class="field"><label>Last Revised</label><input type="date" id="rDate"></div>
+      <div class="field"><label>Next Revision</label><input type="date" id="rNext"></div>
+    </div>
+    <div class="grid-4">
+      <div class="field"><label>Confidence (1-5)</label><input type="number" id="rConf" min="1" max="5" value="3"></div>
+      <div class="field"><label>Can explain in 60s?</label><select id="rExplain"><option value="0">No</option><option value="1">Sometimes</option><option value="2">Yes</option></select></div>
+      <div class="field"><label>Can solve related problem?</label><select id="rSolve"><option value="0">No</option><option value="1">With hint</option><option value="2">Yes</option></select></div>
+      <div class="field"><label>Connected to project?</label><select id="rConnect"><option value="0">No</option><option value="1">Conceptually</option><option value="2">Built it</option></select></div>
+    </div>
+    <button class="btn btn-primary" onclick="addRevision()">Add Topic</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Revision Schedule</div></div>
+    <div class="table-wrap"><table id="revisionTable"><thead><tr><th>Topic</th><th>Last</th><th>Next</th><th>Conf</th><th>60s</th><th>Solve</th><th>Project</th><th>Recall Score</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ INTERVIEW OS ============ -->
+<section class="tab-content" id="tab-interview">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Interview OS</div>
+        <div class="card-subtitle text-xs">Dedicated tracker for everything interview-relevant: DSA, theory, mocks, resume, talking points, mistakes.</div>
+      </div>
+    </div>
+    <div class="grid-4" id="interviewStats"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">DSA Problems</div></div>
+      <div class="grid-3">
+        <div class="field"><label>Topic</label><select id="dsaTopic"><option>Arrays</option><option>HashMap</option><option>Stack/Queue</option><option>LinkedList</option><option>Trees</option><option>Graphs</option><option>DP</option><option>Sliding Window</option><option>Two Pointers</option><option>Binary Search</option><option>Heap</option><option>Greedy</option></select></div>
+        <div class="field"><label>Difficulty</label><select id="dsaDiff"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+        <div class="field"><label>Date</label><input type="date" id="dsaDate"></div>
+      </div>
+      <div class="field"><label>Problem name + brief approach</label><input type="text" id="dsaName" placeholder="e.g., Two Sum (HashMap O(n))"></div>
+      <button class="btn btn-primary btn-sm" onclick="addDSA()">Log Problem</button>
+      <div class="mt-3" id="dsaCounter"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Theory Topics (CS Fundamentals)</div></div>
+      <div id="theoryList"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Resume Bullet Bank</div><div class="card-subtitle text-xs">Action verb + technical detail + measurable outcome</div></div>
+      <div class="field"><textarea id="rbInput" rows="2" placeholder="e.g., Built event-driven backtest engine in Python (pandas/vectorbt) processing 5 years of NSE OHLCV; reduced loop time 40x via vectorization."></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="addResumeBullet()">Add Bullet</button>
+      <div class="mt-3" id="resumeBullets"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Mock Interview Log</div></div>
+      <div class="grid-2">
+        <div class="field"><label>Date</label><input type="date" id="mockDate"></div>
+        <div class="field"><label>Type</label><select id="mockType"><option>DSA</option><option>System Design</option><option>Behavioral</option><option>Finance/Trading</option><option>C++</option><option>Python</option></select></div>
+      </div>
+      <div class="field"><label>What went wrong / lessons</label><textarea id="mockNotes" rows="2"></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="addMock()">Log Mock</button>
+      <div class="mt-3" id="mockList"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Finance Q&amp;A Bank</div><div class="card-subtitle text-xs">Common quant/HFT interview questions you've answered</div></div>
+      <div class="field"><label>Question</label><input type="text" id="faqQ" placeholder="e.g., How does an order book matching engine work?"></div>
+      <div class="field"><label>Your concise answer</label><textarea id="faqA" rows="3"></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="addFAQ()">Add</button>
+      <div class="mt-3" id="faqList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Mistake Log</div><div class="card-subtitle text-xs">Mistakes you must NOT repeat in real interviews</div></div>
+      <div class="field"><label>Mistake + context</label><textarea id="mistakeText" rows="2" placeholder="e.g., Forgot to ask clarifying questions on edge cases"></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="addMistake()">Log Mistake</button>
+      <div class="mt-3" id="mistakeList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GROWTH & CAREER ============ -->
+<section class="tab-content" id="tab-growth">
+  <div class="grid-3" id="growthStats"></div>
+
+  <div class="card mt-4">
+    <div class="card-header">
+      <div class="card-title">Role Readiness Matrix</div>
+      <div class="card-subtitle text-xs">Auto-calculated based on skill scores against role profiles</div>
+    </div>
+    <div id="roleMatrix"></div>
+  </div>
+
+  <div class="grid-2 mt-4">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Career Direction</div></div>
+      <div class="field"><label>Primary target role</label>
+        <select id="cTargetRole" onchange="saveCareer()">
+          <option>Quant Developer</option>
+          <option>HFT Systems Engineer</option>
+          <option>Full-Stack Trading Engineer</option>
+          <option>All Three (decide later)</option>
+        </select>
+      </div>
+      <div class="field"><label>Current phase</label>
+        <select id="cPhase" onchange="saveCareer()"><option>Phase 1: Foundation</option><option>Phase 2: Integration</option><option>Phase 3: Specialization</option></select>
+      </div>
+      <div class="field"><label>Next milestone (specific + dated)</label><input type="text" id="cMilestone" placeholder="e.g., Complete backtesting engine by 30 May" onblur="saveCareer()"></div>
+      <div class="field"><label>Expected timeline</label><input type="text" id="cTimeline" placeholder="12 months from April 2026" onblur="saveCareer()"></div>
+      <div class="field"><label>Why this matters (your motivation)</label><textarea id="cWhy" rows="3" onblur="saveCareer()"></textarea></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Weekly Hours Trend</div></div>
+      <canvas id="growthChart" height="240"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JOURNAL ============ -->
+<section class="tab-content" id="tab-journal">
+  <div class="card">
+    <div class="card-header"><div class="card-title">New Entry</div></div>
+    <div class="grid-2">
+      <div class="field"><label>Type</label>
+        <select id="jType">
+          <option>Daily Reflection</option>
+          <option>Weekly Reflection</option>
+          <option>Breakthrough</option>
+          <option>Mistake</option>
+          <option>Lesson Learned</option>
+          <option>Question to Investigate</option>
+          <option>Idea</option>
+        </select>
+      </div>
+      <div class="field"><label>Date</label><input type="date" id="jDate"></div>
+    </div>
+    <div class="field"><label>Content</label><textarea id="jContent" rows="4" placeholder="Write your thoughts..."></textarea></div>
+    <button class="btn btn-primary" onclick="addJournal()">Save Entry</button>
+  </div>
+  <div class="pills" id="journalFilters">
+    <span class="pill active" data-jfilter="all">All</span>
+    <span class="pill" data-jfilter="Breakthrough">Breakthroughs</span>
+    <span class="pill" data-jfilter="Mistake">Mistakes</span>
+    <span class="pill" data-jfilter="Lesson Learned">Lessons</span>
+    <span class="pill" data-jfilter="Question to Investigate">Questions</span>
+    <span class="pill" data-jfilter="Idea">Ideas</span>
+  </div>
+  <div id="journalList"></div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section class="tab-content" id="tab-resources">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Thinking Framework</div><div class="card-subtitle text-xs">Apply to every topic, every project, every interview answer</div></div>
+    <div class="think-box">
+      <h4>5 Questions for Every System / Concept</h4>
+      <ol>
+        <li><strong>What does it do?</strong> Purpose and function</li>
+        <li><strong>How does it work?</strong> Internal mechanics</li>
+        <li><strong>Where is the bottleneck?</strong> Performance limits</li>
+        <li><strong>How can it be made faster?</strong> Optimization paths</li>
+        <li><strong>What can go wrong in real world?</strong> Failure modes</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Claude Prompt Templates</div></div>
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>1. Strategy Ideation</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">You are a quant researcher for NSE markets.
+Asset: [Nifty 50 stocks / BankNifty F&O / specific sector]
+Timeframe: [intraday / 1-5 days / positional]
+Available data: [daily OHLCV / minute data / live ticks]
+Capital: [amount in INR]
+Costs: [brokerage + STT + GST = roughly X%]
+
+Generate [N] testable hypotheses. For each: economic reason,
+exact rules, required data, backtest design, failure modes.
+Do NOT claim profitability.</div></div>
+
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>2. Code Review</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">You are a senior quant developer reviewing my trading system code.
+
+Review for:
+1. Correctness (logic bugs, off-by-one, timezone issues)
+2. Look-ahead bias (using future data accidentally)
+3. Performance (unnecessary loops, memory issues)
+4. Risk (missing edge cases, unhandled errors)
+5. Production readiness (logging, error handling)
+
+Code: [paste your code here]</div></div>
+
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>3. Strategy Critique (Skeptic Mode)</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">You are a skeptical quant analyst. Your job is to FIND FLAWS.
+
+My strategy: [describe strategy + backtest results]
+
+Find: overfitting signals, hidden assumptions, regime dependence,
+cost sensitivity, survivorship bias, data snooping.
+What would make this strategy STOP working?
+
+Be HARSH. I need truth, not encouragement.</div></div>
+
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>4. Debug Helper</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">You are a Python debugging expert for trading systems.
+
+Error: [paste error]
+Code: [paste code]
+Context: [what I was doing]
+
+1. What went wrong
+2. The exact fix
+3. Root cause
+4. How to prevent in future</div></div>
+
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>5. Architecture Design</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">You are a trading systems architect.
+
+Requirements: Python, event-driven, single VPS (4CPU, 8GB),
+NSE equities + F&O, fault-tolerant, full audit logging.
+
+Design: module structure, data flow, error handling,
+config management, Docker deployment, monitoring.</div></div>
+
+    <div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>6. Mock Interview</strong></span><span class="arrow">&#9654;</span></div>
+    <div class="collapse-body"><div class="prompt-box">Act as a senior interviewer at [Tower Research / Alphagrep / iRage / Citadel].
+Conduct a [DSA / System Design / Finance / C++] mock interview.
+
+Difficulty: [intern / junior / mid-level]
+Topic: [specific area]
+
+Rules:
+- Ask ONE question at a time
+- Wait for my answer before continuing
+- Push back on weak answers
+- Give a brutal review at the end
+- Score me out of 10 with specific weaknesses</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Books &amp; Courses (Reading Order)</div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Month</th><th>Resource</th><th>Type</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Zerodha Varsity (varsity.zerodha.com)</td><td>Free online</td><td>Best Indian market fundamentals</td></tr>
+        <tr><td>1-2</td><td>Python for Finance &mdash; Yves Hilpisch</td><td>Book</td><td>Python + finance data handling</td></tr>
+        <tr><td>2-3</td><td>Trading and Exchanges &mdash; Larry Harris</td><td>Book</td><td>Market microstructure foundation</td></tr>
+        <tr><td>3-4</td><td>Algorithmic Trading &mdash; Ernest Chan</td><td>Book</td><td>Practical strategy ideas with code</td></tr>
+        <tr><td>4-5</td><td>Advances in Financial ML &mdash; M. Lopez de Prado</td><td>Book</td><td>ML for finance (advanced)</td></tr>
+        <tr><td>5-6</td><td>Building Low Latency Apps with C++ &mdash; S. Ghosh</td><td>Book</td><td>Low-latency systems</td></tr>
+        <tr><td>Anytime</td><td>NeetCode 150 (neetcode.io)</td><td>Free</td><td>DSA interview prep, structured</td></tr>
+        <tr><td>Anytime</td><td>QuantInsti YouTube</td><td>Free videos</td><td>Algo trading tutorials</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Daily Workflow Template</div></div>
+    <div class="grid-2">
+      <div>
+        <h4 style="font-size: var(--tx-sm); margin-bottom: 8px; color: var(--accent);">Research Day (Mon/Wed/Fri)</h4>
+        <div class="table-wrap"><table><tbody>
+          <tr><td>09:00 - 09:15</td><td>Pre-market: dashboard + priority</td></tr>
+          <tr><td>09:15 - 11:00</td><td>Tech deep work (DSA / system design)</td></tr>
+          <tr><td>11:00 - 12:30</td><td>Finance study (concepts + market)</td></tr>
+          <tr><td>12:30 - 13:00</td><td>Break</td></tr>
+          <tr><td>13:00 - 14:30</td><td>Project / coding</td></tr>
+          <tr><td>14:30 - 15:00</td><td>Revision + active recall test</td></tr>
+          <tr><td>15:00 - 15:15</td><td>Daily log + journal</td></tr>
+        </tbody></table></div>
+      </div>
+      <div>
+        <h4 style="font-size: var(--tx-sm); margin-bottom: 8px; color: var(--purple);">Study Day (Tue/Thu)</h4>
+        <div class="table-wrap"><table><tbody>
+          <tr><td>09:00 - 10:30</td><td>DSA practice (LeetCode/NeetCode)</td></tr>
+          <tr><td>10:30 - 12:00</td><td>System design / OOP / OS theory</td></tr>
+          <tr><td>12:00 - 12:30</td><td>Break</td></tr>
+          <tr><td>12:30 - 14:00</td><td>Hands-on project work</td></tr>
+          <tr><td>14:00 - 14:30</td><td>Revision + interview prep</td></tr>
+          <tr><td>14:30 - 15:00</td><td>Reading + notes</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="text-align: center; padding: 30px; color: var(--text-3); font-size: var(--tx-xs); border-top: 1px solid var(--border); margin-top: 40px;">
+  Career OS v2 &mdash; Built for serious career operators. Daily discipline beats weekend marathons.
+</footer>
+
+<script>
+'use strict';
+
+/* ==================== AUTHENTICATION GATE ==================== */
+const PASSWORD_HASH = '9f3afe7926be0b57a3fb828b5c02e3ff0ff349ec6d921249c647a3dd2d503191';
+const AUTH_KEY = 'career_os_auth';
+const AUTH_DAYS = 30;
+
+async function sha256(text) {
+  const buf = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function isAuthenticated() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return false;
+    const { token, expires } = JSON.parse(raw);
+    if (!token || !expires) return false;
+    if (Date.now() > expires) { localStorage.removeItem(AUTH_KEY); return false; }
+    return token === PASSWORD_HASH;
+  } catch(e) { return false; }
+}
+
+function setAuthenticated(remember) {
+  const days = remember ? AUTH_DAYS : 1;
+  const expires = Date.now() + days * 86400000;
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ token: PASSWORD_HASH, expires }));
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const input = document.getElementById('loginPassword');
+  const errorEl = document.getElementById('loginError');
+  const remember = document.getElementById('loginRemember').checked;
+  const entered = input.value;
+  if (!entered) return false;
+  const hash = await sha256(entered);
+  if (hash === PASSWORD_HASH) {
+    setAuthenticated(remember);
+    unlockDashboard();
+  } else {
+    input.classList.add('error');
+    errorEl.textContent = 'Wrong password. Try again.';
+    input.value = '';
+    setTimeout(() => input.classList.remove('error'), 500);
+    input.focus();
+  }
+  return false;
+}
+
+function unlockDashboard() {
+  document.getElementById('loginGate').classList.add('hidden');
+  document.body.classList.remove('locked');
+}
+
+function lockDashboard() {
+  if (!confirm('Lock the dashboard? You will need to re-enter password.')) return;
+  localStorage.removeItem(AUTH_KEY);
+  document.getElementById('loginGate').classList.remove('hidden');
+  document.body.classList.add('locked');
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginPassword').focus();
+}
+
+// Check auth immediately on load
+if (isAuthenticated()) {
+  unlockDashboard();
+}
+
+/* ==================== SCHEMA & MIGRATION ==================== */
+const STORAGE_KEY = 'tfhft_career_os';
+const SCHEMA_VERSION = 2;
+
+const SKILL_NAMES = {
+  backend: 'Backend Fundamentals',
+  dsa: 'DSA & Algorithms',
+  sql: 'SQL & Databases',
+  systemDesign: 'System Design',
+  cpp: 'C++ / Low-Latency',
+  marketBasics: 'Market Basics',
+  tradingMechanics: 'Trading Mechanics',
+  options: 'Options & Derivatives',
+  risk: 'Risk & PnL',
+  realtime: 'Real-Time Systems',
+  performance: 'Performance Thinking'
+};
+
+// Role profiles: which skills matter most for each role (weights 1-3)
+const ROLE_PROFILES = {
+  'Quant Developer': { backend:2, dsa:3, sql:2, systemDesign:2, cpp:2, marketBasics:3, tradingMechanics:3, options:2, risk:3, realtime:2, performance:3 },
+  'HFT Systems Engineer': { backend:2, dsa:3, sql:1, systemDesign:3, cpp:3, marketBasics:2, tradingMechanics:3, options:1, risk:2, realtime:3, performance:3 },
+  'Full-Stack Trading Engineer': { backend:3, dsa:2, sql:3, systemDesign:3, cpp:1, marketBasics:3, tradingMechanics:2, options:2, risk:2, realtime:3, performance:2 }
+};
+
+const ROADMAP_DATA = {
+  phase1: { name: 'Phase 1: Foundation (Month 1-3)', modules: [
+    { name: 'Backend Fundamentals', cat: 'tech', topics: [
+      {n:'REST APIs — request/response cycle, HTTP methods, status codes',s:0,p:'high'},
+      {n:'Authentication — JWT, sessions, OAuth concepts',s:0,p:'high'},
+      {n:'API architecture — MVC pattern, middleware, routing',s:0,p:'high'},
+      {n:'Error handling — try/catch patterns, error codes, logging',s:0,p:'medium'},
+      {n:'Environment setup — Python venv, pip, project structure',s:0,p:'high'},
+      {n:'Version control — Git basics, branching, merge, PR workflow',s:0,p:'high'}
+    ]},
+    { name: 'Data Structures & Algorithms', cat: 'tech', topics: [
+      {n:'Arrays — operations, time complexity, two-pointer technique',s:0,p:'high'},
+      {n:'HashMaps — hash functions, collision handling, O(1) lookup',s:0,p:'high'},
+      {n:'Stack — LIFO, expression evaluation, monotonic stack',s:0,p:'medium'},
+      {n:'Queue — FIFO, BFS, priority queue, deque',s:0,p:'medium'},
+      {n:'Trees — binary tree, BST, traversals, BFS/DFS',s:0,p:'medium'},
+      {n:'Linked Lists — singly, doubly, cycle detection',s:0,p:'medium'},
+      {n:'Big O notation — time & space complexity analysis',s:0,p:'high'},
+      {n:'Sorting — quicksort, mergesort, when to use what',s:0,p:'medium'},
+      {n:'Recursion & backtracking — patterns and base cases',s:0,p:'medium'}
+    ]},
+    { name: 'Databases', cat: 'tech', topics: [
+      {n:'SQL fundamentals — SELECT, INSERT, UPDATE, DELETE',s:0,p:'high'},
+      {n:'JOINs — INNER, LEFT, RIGHT, FULL, self joins',s:0,p:'high'},
+      {n:'Indexing — B-tree, composite index, when to use',s:0,p:'high'},
+      {n:'Query optimization — EXPLAIN, slow query analysis',s:0,p:'medium'},
+      {n:'Normalization — 1NF/2NF/3NF, denormalization tradeoffs',s:0,p:'medium'},
+      {n:'Transactions — ACID, isolation levels, deadlocks',s:0,p:'medium'}
+    ]},
+    { name: 'System Design Basics', cat: 'tech', topics: [
+      {n:'Scaling — vertical vs horizontal, stateless design',s:0,p:'medium'},
+      {n:'Caching — Redis basics, cache invalidation, TTL',s:0,p:'medium'},
+      {n:'Load balancing — round robin, least connections',s:0,p:'low'},
+      {n:'Message queues — RabbitMQ/Redis pub/sub concepts',s:0,p:'medium'},
+      {n:'Real-time systems — WebSocket, SSE, polling',s:0,p:'high'},
+      {n:'Microservices vs Monolith — tradeoffs',s:0,p:'low'}
+    ]},
+    { name: 'Python for Finance', cat: 'tech', topics: [
+      {n:'Pandas — DataFrame, Series, indexing, filtering, groupby, merge',s:0,p:'high'},
+      {n:'NumPy — arrays, vectorized ops, statistical functions',s:0,p:'high'},
+      {n:'Matplotlib + Plotly — candlestick charts, line plots',s:0,p:'high'},
+      {n:'File I/O — CSV, JSON, data pipeline basics',s:0,p:'medium'},
+      {n:'OOP in Python — classes, inheritance, dunder methods',s:0,p:'high'},
+      {n:'Async Python — asyncio, aiohttp basics',s:0,p:'medium'}
+    ]},
+    { name: 'Market Basics', cat: 'finance', topics: [
+      {n:'What is a stock — ownership, equity, market cap',s:0,p:'high'},
+      {n:'Exchanges — NSE, BSE, SEBI role, trading hours',s:0,p:'high'},
+      {n:'Order types — Market, Limit, Stop-Loss, Stop-Limit, AMO, IOC',s:0,p:'high'},
+      {n:'Order lifecycle — placement, matching, execution, settlement',s:0,p:'high'},
+      {n:'Indices — Nifty 50, BankNifty, sectoral indices',s:0,p:'medium'},
+      {n:'Settlement — T+1 cycle, clearing corporation',s:0,p:'medium'},
+      {n:'Circuit limits — upper/lower circuit, tick size, lot size',s:0,p:'medium'}
+    ]},
+    { name: 'Trading Mechanics', cat: 'finance', topics: [
+      {n:'Order book — bid/ask levels, depth, queue dynamics',s:0,p:'high'},
+      {n:'Bid/Ask spread — meaning, why it matters, tight vs wide',s:0,p:'high'},
+      {n:'Matching engine basics — price-time priority, FIFO',s:0,p:'high'},
+      {n:'Market microstructure — tick size, lot size, price discovery',s:0,p:'medium'},
+      {n:'Liquidity — what makes a market liquid, impact cost',s:0,p:'medium'},
+      {n:'Trading sessions — pre-open, normal, post-close auction',s:0,p:'medium'}
+    ]},
+    { name: 'Financial Instruments', cat: 'finance', topics: [
+      {n:'Stocks — equity shares, dividends, corporate actions, splits',s:0,p:'high'},
+      {n:'Futures — contracts, margin, expiry, rollover',s:0,p:'high'},
+      {n:'Options basics — calls, puts, strike price, premium, expiry',s:0,p:'high'},
+      {n:'Options Greeks — Delta, Gamma, Theta, Vega (conceptual)',s:0,p:'medium'},
+      {n:'IV vs RV — implied volatility vs realized volatility',s:0,p:'medium'},
+      {n:'F&O cost structure — STT, brokerage, GST, stamp duty',s:0,p:'high'}
+    ]},
+    { name: 'Risk & PnL', cat: 'finance', topics: [
+      {n:'PnL calculation — buy price, sell price, quantity, fees',s:0,p:'high'},
+      {n:'Realized vs unrealized PnL — booked vs paper',s:0,p:'high'},
+      {n:'Position sizing — how much capital per trade',s:0,p:'high'},
+      {n:'Risk basics — max loss per trade, per day, per week',s:0,p:'high'},
+      {n:'Drawdown — max drawdown, recovery, Calmar ratio',s:0,p:'medium'},
+      {n:'Sharpe Ratio — risk-adjusted returns',s:0,p:'medium'},
+      {n:'Indian cost structure — total round-trip costs',s:0,p:'high'}
+    ]}
+  ]},
+  phase2: { name: 'Phase 2: Integration (Month 4-6)', modules: [
+    { name: 'Mini Trading System', cat: 'project', topics: [
+      {n:'User login + authentication system',s:0,p:'high'},
+      {n:'Wallet / balance management',s:0,p:'high'},
+      {n:'Buy / Sell order placement',s:0,p:'high'},
+      {n:'Simple order book implementation',s:0,p:'high'},
+      {n:'Order matching logic (price-time priority)',s:0,p:'high'},
+      {n:'Trade history and portfolio view',s:0,p:'medium'},
+      {n:'Basic risk checks (insufficient balance, position limits)',s:0,p:'medium'}
+    ]},
+    { name: 'Real-Time Price Feed System', cat: 'project', topics: [
+      {n:'WebSocket server setup',s:0,p:'high'},
+      {n:'Live / simulated price data generation',s:0,p:'high'},
+      {n:'Client-side real-time display',s:0,p:'high'},
+      {n:'Reconnection handling + heartbeat',s:0,p:'high'},
+      {n:'Multiple symbol subscription',s:0,p:'medium'},
+      {n:'Price history buffer + mini chart',s:0,p:'medium'}
+    ]},
+    { name: 'PnL Calculator', cat: 'project', topics: [
+      {n:'Trade input form — symbol, qty, buy/sell price, date',s:0,p:'high'},
+      {n:'Realized PnL calculation',s:0,p:'high'},
+      {n:'Unrealized PnL with live/mock prices',s:0,p:'high'},
+      {n:'Summary metrics — total PnL, win rate, avg trade',s:0,p:'high'},
+      {n:'Export trade log to CSV',s:0,p:'medium'}
+    ]},
+    { name: 'NSE Data Pipeline', cat: 'project', topics: [
+      {n:'Download historical OHLCV (yfinance) for Nifty 50',s:0,p:'high'},
+      {n:'Data cleaning — handle NaN, splits, dividends',s:0,p:'high'},
+      {n:'Organized CSV storage',s:0,p:'medium'},
+      {n:'Candlestick chart visualization with volume',s:0,p:'medium'},
+      {n:'Data validation checks',s:0,p:'medium'}
+    ]},
+    { name: 'Backtesting Engine', cat: 'project', topics: [
+      {n:'vectorbt setup + basic strategy backtest',s:0,p:'high'},
+      {n:'SMA crossover strategy implementation',s:0,p:'high'},
+      {n:'Realistic cost modeling (Indian market)',s:0,p:'high'},
+      {n:'Walk-forward validation',s:0,p:'high'},
+      {n:'Strategy comparison dashboard',s:0,p:'medium'},
+      {n:'Overfitting detection — train vs test gap',s:0,p:'high'}
+    ]},
+    { name: 'Broker API Integration', cat: 'tech', topics: [
+      {n:'Broker SDK setup (Angel One / Upstox / DhanHQ)',s:0,p:'high'},
+      {n:'Authentication + TOTP 2FA handling',s:0,p:'high'},
+      {n:'Place / modify / cancel orders via code',s:0,p:'high'},
+      {n:'Live data streaming via WebSocket',s:0,p:'high'},
+      {n:'Order status polling + error handling',s:0,p:'medium'},
+      {n:'Rate limiting + connection recovery',s:0,p:'medium'}
+    ]},
+    { name: 'Technical Indicators', cat: 'finance', topics: [
+      {n:'SMA / EMA — calculation, crossover signals',s:0,p:'high'},
+      {n:'RSI — formula, overbought/oversold, limitations',s:0,p:'high'},
+      {n:'MACD — signal line, histogram, divergence',s:0,p:'high'},
+      {n:'Bollinger Bands — mean reversion signals',s:0,p:'medium'},
+      {n:'ATR — volatility measurement, stop-loss sizing',s:0,p:'medium'},
+      {n:'VWAP — volume weighted average price',s:0,p:'medium'}
+    ]}
+  ]},
+  phase3: { name: 'Phase 3: Specialization (Month 7-12) - HFT Track', modules: [
+    { name: 'Low Latency Systems', cat: 'tech', topics: [
+      {n:'What is latency — measurement, percentiles (p50/p99)',s:0,p:'high'},
+      {n:'Python performance — profiling (cProfile), Numba JIT',s:0,p:'high'},
+      {n:'Memory optimization — object pooling, pre-allocation',s:0,p:'medium'},
+      {n:'I/O optimization — async I/O, non-blocking sockets',s:0,p:'high'},
+      {n:'Cache-friendly code — data locality, struct of arrays',s:0,p:'medium'},
+      {n:'Tick-to-trade measurement — target sub-200ms retail',s:0,p:'high'}
+    ]},
+    { name: 'Multithreading & Concurrency', cat: 'tech', topics: [
+      {n:'Threads vs Processes — Python GIL implications',s:0,p:'high'},
+      {n:'Threading — locks, semaphores, conditions, race conditions',s:0,p:'high'},
+      {n:'Multiprocessing — process pools, shared memory',s:0,p:'medium'},
+      {n:'asyncio deep dive — event loop, tasks, gather',s:0,p:'high'},
+      {n:'Deadlocks — detection and prevention',s:0,p:'medium'},
+      {n:'Lock-free concepts — CAS, atomic operations',s:0,p:'medium'}
+    ]},
+    { name: 'Networking', cat: 'tech', topics: [
+      {n:'TCP/IP basics — sockets, connections, handshake',s:0,p:'high'},
+      {n:'UDP — when to use, multicast in market data',s:0,p:'medium'},
+      {n:'Network programming — Python socket module',s:0,p:'high'},
+      {n:'Protocol design — FIX protocol, binary protocols',s:0,p:'medium'},
+      {n:'Kernel bypass concepts — DPDK, io_uring (awareness)',s:0,p:'low'},
+      {n:'Latency measurement — ping, tcpdump, wireshark',s:0,p:'medium'}
+    ]},
+    { name: 'C++ for Trading Systems', cat: 'tech', topics: [
+      {n:'C++ basics — variables, functions, control flow',s:0,p:'high'},
+      {n:'Memory management — stack vs heap, RAII',s:0,p:'high'},
+      {n:'STL — vectors, maps, unordered_map, algorithms',s:0,p:'high'},
+      {n:'Classes — constructors, destructors, move semantics',s:0,p:'high'},
+      {n:'Templates — basic template functions and classes',s:0,p:'medium'},
+      {n:'Compilation — headers, linking, CMake basics',s:0,p:'medium'},
+      {n:'Smart pointers — unique_ptr, shared_ptr',s:0,p:'medium'},
+      {n:'Performance C++ — inline, constexpr, branch prediction',s:0,p:'high'}
+    ]},
+    { name: 'ML for Trading', cat: 'finance', topics: [
+      {n:'Feature engineering — returns, volatility, volume ratios',s:0,p:'high'},
+      {n:'XGBoost / LightGBM — tabular data, hyperparameter tuning',s:0,p:'high'},
+      {n:'Walk-forward validation — time-series splitting',s:0,p:'high'},
+      {n:'Overfitting detection — train/test gap',s:0,p:'high'},
+      {n:'Feature importance — SHAP, permutation importance',s:0,p:'medium'},
+      {n:'Regime detection — HMM, volatility clustering',s:0,p:'medium'}
+    ]},
+    { name: 'Advanced Market Mechanics', cat: 'finance', topics: [
+      {n:'Options strategies — Iron Condor, Straddle, Strangle',s:0,p:'medium'},
+      {n:'Statistical arbitrage — cointegration, pairs trading',s:0,p:'high'},
+      {n:'Market making concepts — quoting, inventory management',s:0,p:'medium'},
+      {n:'Volatility trading — IV surface, term structure',s:0,p:'medium'},
+      {n:'Execution algorithms — TWAP, VWAP, implementation shortfall',s:0,p:'medium'},
+      {n:'Regulatory — SEBI algo guidelines, risk limits',s:0,p:'medium'}
+    ]},
+    { name: 'Production Trading System', cat: 'project', topics: [
+      {n:'Modular architecture — data, strategy, execution, monitoring',s:0,p:'high'},
+      {n:'Docker containerization',s:0,p:'high'},
+      {n:'Telegram alerts integration',s:0,p:'medium'},
+      {n:'Auto start/stop with market hours',s:0,p:'medium'},
+      {n:'Trade database + audit trail',s:0,p:'high'},
+      {n:'Paper trading mode — 30+ days consistent',s:0,p:'high'},
+      {n:'Go live — small capital, gradual scaling',s:0,p:'high'},
+      {n:'Risk manager — daily loss limit, kill switch, position limits',s:0,p:'high'}
+    ]}
+  ]}
+};
+
+const DEFAULT_PROJECTS = [
+  {name:'Mini Trading System', objective:'Build end-to-end paper trading platform with order book and matching engine', whyMatters:'Demonstrates ability to design transactional systems — directly relevant to HFT execution engine roles', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Login/Auth','Wallet','Buy/Sell','Order Book','Matching','Portfolio'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'Real-Time Price Feed', objective:'WebSocket-based real-time market data system with reconnect logic', whyMatters:'Real-time messaging is core to HFT — proves you can handle stateful streaming connections', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['WebSocket Server','Price Generator','Client Display','Reconnect','Multi-Symbol','Mini Chart'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'PnL Calculator', objective:'Track realized + unrealized PnL with proper trade accounting', whyMatters:'Position keeping is fundamental — every trader/quant role needs this understanding', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Trade Input','Realized PnL','Unrealized PnL','Summary Metrics','CSV Export'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'NSE Data Pipeline', objective:'Production-grade data pipeline with cleaning, validation, storage', whyMatters:'Data engineering is the foundation of all quant work — interviews always probe this', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Data Download','Cleaning','CSV Storage','Visualization','Validation'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'Backtesting Engine', objective:'Vectorized backtester with realistic cost model and walk-forward validation', whyMatters:'Quant interviews always test backtest correctness — overfitting awareness is critical', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['vectorbt Setup','SMA Strategy','Cost Model','Walk-Forward','Dashboard','Overfitting Check'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'Paper Trading Bot', objective:'Live broker integration running strategy in paper mode end-to-end', whyMatters:'Proves you can ship production systems — bridges research and execution', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Broker Connect','Live Feed','Signal Engine','Risk Manager','P&L Tracker','Reports'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'ML-Enhanced Strategy', objective:'XGBoost-based signal generation with proper time-series validation', whyMatters:'Two Sigma, Citadel, Worldquant all use ML — must show real walk-forward methodology', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Feature Engineering','XGBoost Model','Validation','Feature Importance','Live Test'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''},
+  {name:'Production Trading System', objective:'Full Docker-deployed system with monitoring, alerts, risk limits', whyMatters:'The capstone — demonstrates production engineering + trading domain together', architecture:'', performance:'', risks:'', benchmark:'', resumeBullet:'', talkingPoints:'', status:'Not Started', progress:0, modules:['Architecture','Docker','Telegram','Auto Start/Stop','Database','Go Live'], completed:[], pending:'', bugs:'', learnings:'', repo:'', lastTouched:''}
+];
+
+const DEFAULT_REVISIONS = [
+  {topic:'Python Pandas (groupby, merge, indexing)', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'SQL JOINs & Indexing', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'Order Book Mechanics', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'Risk Management Rules', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'Options Greeks (Delta, Gamma, Theta, Vega)', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'REST API Design', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'Big O Complexity', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'WebSocket Protocol', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0},
+  {topic:'Walk-Forward Validation', lastRevised:'', nextDate:'', confidence:1, explain:0, solve:0, connect:0}
+];
+
+const DEFAULT_THEORY = [
+  {area:'Operating Systems', topics:['Process vs Thread','Memory management (stack/heap/page tables)','Scheduling algorithms','Mutex vs Semaphore','Deadlock conditions','Virtual memory'], confidence:[0,0,0,0,0,0]},
+  {area:'DBMS', topics:['ACID properties','Isolation levels','Indexing internals','Query plans','Normalization','Concurrency control'], confidence:[0,0,0,0,0,0]},
+  {area:'Computer Networks', topics:['OSI model','TCP vs UDP','TCP handshake','HTTP/HTTPS/WebSocket','DNS','Sockets'], confidence:[0,0,0,0,0,0]},
+  {area:'OOP', topics:['Encapsulation','Inheritance vs Composition','Polymorphism','SOLID principles','Design patterns'], confidence:[0,0,0,0,0]}
+];
+
+function defaultSkill() { return { knowledge:1, application:1, recall:1, evidence:0 }; }
+
+function getDefaultState() {
+  const skills = {};
+  Object.keys(SKILL_NAMES).forEach(k => skills[k] = defaultSkill());
+  return {
+    version: SCHEMA_VERSION,
+    theme: 'light',
+    focus: { priority:'Click to set today\'s priority...', oneWin:'What is today\'s one win?', bottleneck:'What\'s blocking you right now?', milestone:'Complete Phase 1 foundations' },
+    roadmap: structuredCloneSafe(ROADMAP_DATA),
+    dailyLogs: [],
+    weeklyReviews: [],
+    skills,
+    skillHistory: [],
+    projects: structuredCloneSafe(DEFAULT_PROJECTS),
+    revisions: structuredCloneSafe(DEFAULT_REVISIONS),
+    career: { targetRole:'All Three (decide later)', phase:'Phase 1: Foundation', milestone:'', timeline:'12 months', why:'' },
+    journal: [],
+    interview: {
+      dsa: [], // {topic, difficulty, name, date}
+      theory: structuredCloneSafe(DEFAULT_THEORY),
+      mocks: [], // {date, type, notes}
+      resume: [], // {text, date}
+      faq: [], // {q, a, date}
+      mistakes: [] // {text, date}
+    }
+  };
+}
+
+function structuredCloneSafe(obj) {
+  try { return structuredClone ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
+  catch(e) { return JSON.parse(JSON.stringify(obj)); }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return getDefaultState();
+    let s;
+    try { s = JSON.parse(raw); }
+    catch(e) {
+      console.warn('Corrupted state. Reverting to default.');
+      return getDefaultState();
+    }
+    return migrateState(s);
+  } catch(e) {
+    console.error('Storage load failed:', e);
+    return getDefaultState();
+  }
+}
+
+function migrateState(s) {
+  const def = getDefaultState();
+  if (!s || typeof s !== 'object') return def;
+  // Migrate v1 -> v2
+  const isV1 = !s.version || s.version < 2;
+  if (isV1) {
+    // Skills: convert single number to 4D
+    if (s.skills && typeof s.skills === 'object') {
+      const newSkills = {};
+      Object.keys(SKILL_NAMES).forEach(k => {
+        const old = s.skills[k];
+        if (typeof old === 'number') {
+          newSkills[k] = { knowledge: old, application: old, recall: old, evidence: 0 };
+        } else if (typeof old === 'object' && old !== null) {
+          newSkills[k] = { knowledge: old.knowledge||1, application: old.application||1, recall: old.recall||1, evidence: old.evidence||0 };
+        } else {
+          newSkills[k] = defaultSkill();
+        }
+      });
+      s.skills = newSkills;
+    } else {
+      s.skills = def.skills;
+    }
+    // Focus: add new fields
+    if (!s.focus || typeof s.focus !== 'object') s.focus = def.focus;
+    if (!s.focus.oneWin) s.focus.oneWin = def.focus.oneWin;
+    if (!s.focus.bottleneck) s.focus.bottleneck = def.focus.bottleneck;
+    // Projects: ensure all fields
+    if (Array.isArray(s.projects)) {
+      s.projects = s.projects.map(p => ({
+        name: p.name||'Untitled', objective: p.objective||'', whyMatters: p.whyMatters||'',
+        architecture: p.architecture||'', performance: p.performance||'', risks: p.risks||'',
+        benchmark: p.benchmark||'', resumeBullet: p.resumeBullet||'', talkingPoints: p.talkingPoints||'',
+        status: p.status||'Not Started', progress: p.progress||0,
+        modules: p.modules||[], completed: p.completed||[],
+        pending: p.pending||'', bugs: p.bugs||'', learnings: p.learnings||'',
+        repo: p.repo||'', lastTouched: p.lastTouched||''
+      }));
+    } else {
+      s.projects = def.projects;
+    }
+    // Revisions: add new recall fields
+    if (Array.isArray(s.revisions)) {
+      s.revisions = s.revisions.map(r => ({
+        topic: r.topic||'', lastRevised: r.lastRevised||'', nextDate: r.nextDate||'',
+        confidence: r.confidence||1, explain: r.explain||0, solve: r.solve||0, connect: r.connect||0
+      }));
+    } else {
+      s.revisions = def.revisions;
+    }
+    // Add interview module
+    if (!s.interview) s.interview = def.interview;
+    // Add career.targetRole
+    if (!s.career) s.career = def.career;
+    if (!s.career.targetRole) s.career.targetRole = def.career.targetRole;
+    s.version = SCHEMA_VERSION;
+    console.log('Migrated state from v1 to v2');
+  }
+  // Ensure all top-level keys exist
+  for (const k in def) { if (!(k in s)) s[k] = def[k]; }
+  return s;
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e) { console.error('Save failed:', e); alert('Save failed: storage may be full'); }
+}
+
+let state = loadState();
+
+/* ==================== TAB NAVIGATION ==================== */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const target = document.getElementById('tab-' + tab.dataset.tab);
+    if (target) target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ==================== THEME ==================== */
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  applyTheme(); saveState();
+  drawRadar(); renderMonthlyChart(); renderGrowthChart();
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'light' ? 'Dark' : 'Light';
+}
+
+/* ==================== COLLAPSIBLE ==================== */
+function toggleCollapse(el) {
+  el.classList.toggle('open');
+  const body = el.nextElementSibling;
+  if (body && body.classList.contains('collapse-body')) body.classList.toggle('open');
+}
+
+/* ==================== UTILITIES ==================== */
+function today() { return new Date().toISOString().split('T')[0]; }
+function fmt(date) { return date ? date : '-'; }
+function daysBetween(a, b) { return Math.round((new Date(a) - new Date(b)) / 86400000); }
+function safeNum(v, d=0) { const n = parseFloat(v); return isNaN(n) ? d : n; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function skillOverall(s) {
+  if (!s) return 1;
+  const evidenceScore = Math.min(5, 1 + s.evidence * 0.5); // 0 -> 1, 8+ -> 5
+  return ((s.knowledge + s.application + s.recall + evidenceScore) / 4);
+}
+
+function countTopics(roadmap) {
+  let t={total:0,done:0,inProgress:0,techT:0,techD:0,finT:0,finD:0,projT:0,projD:0,highT:0,highD:0};
+  for (let phase of Object.values(roadmap)) {
+    for (let mod of phase.modules) {
+      for (let topic of mod.topics) {
+        t.total++;
+        if (topic.s === 2) t.done++;
+        else if (topic.s === 1) t.inProgress++;
+        if (mod.cat === 'tech') { t.techT++; if (topic.s === 2) t.techD++; }
+        if (mod.cat === 'finance') { t.finT++; if (topic.s === 2) t.finD++; }
+        if (mod.cat === 'project') { t.projT++; if (topic.s === 2) t.projD++; }
+        if (topic.p === 'high') { t.highT++; if (topic.s === 2) t.highD++; }
+      }
+    }
+  }
+  return t;
+}
+
+function phasePct(phase) {
+  let total=0, done=0;
+  phase.modules.forEach(m => m.topics.forEach(t => { total++; if (t.s === 2) done++; }));
+  return total ? Math.round((done/total)*100) : 0;
+}
+
+function calcStreak() {
+  if (!state.dailyLogs.length) return 0;
+  const sorted = [...state.dailyLogs].sort((a,b) => b.date.localeCompare(a.date));
+  const todayDate = new Date(today());
+  let streak = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    const d = new Date(sorted[i].date);
+    const expected = new Date(todayDate); expected.setDate(expected.getDate() - i);
+    if (d.toISOString().split('T')[0] === expected.toISOString().split('T')[0]) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function totalHours() {
+  return state.dailyLogs.reduce((s,l) => s + safeNum(l.techH) + safeNum(l.finH) + safeNum(l.projH) + safeNum(l.revH), 0);
+}
+
+function getWeakStrong() {
+  const sk = state.skills, scores = {};
+  for (const k in SKILL_NAMES) scores[k] = skillOverall(sk[k]);
+  let weak=null, strong=null, minV=99, maxV=-1;
+  for (const k in scores) {
+    if (scores[k] < minV) { minV = scores[k]; weak = SKILL_NAMES[k]; }
+    if (scores[k] > maxV) { maxV = scores[k]; strong = SKILL_NAMES[k]; }
+  }
+  return { weak: weak||'-', strong: strong||'-', minV: minV.toFixed(1), maxV: maxV.toFixed(1) };
+}
+
+function projectOverallProgress() {
+  if (!state.projects.length) return 0;
+  return Math.round(state.projects.reduce((s,p) => s + (p.progress||0), 0) / state.projects.length);
+}
+
+function recallScore(r) {
+  // Composite recall quality: 0-100
+  return Math.round((r.confidence/5*30 + r.explain/2*25 + r.solve/2*25 + r.connect/2*20));
+}
+
+/* ==================== AT-RISK DETECTION ==================== */
+function atRiskItems() {
+  const items = [];
+  const td = today();
+
+  // Overdue revisions
+  state.revisions.forEach(r => {
+    if (r.nextDate && r.nextDate < td) {
+      const days = daysBetween(td, r.nextDate);
+      items.push({ icon:'!', type:'danger', title:'Overdue revision: ' + r.topic, sub: days + ' days overdue' });
+    }
+  });
+
+  // Stale projects (in-progress, no update in 14+ days)
+  state.projects.forEach(p => {
+    if (p.status === 'In Progress' && p.lastTouched) {
+      const days = daysBetween(td, p.lastTouched);
+      if (days > 14) items.push({ icon:'~', type:'warn', title:'Stale project: ' + p.name, sub: days + ' days since last update' });
+    }
+  });
+
+  // Weak skills
+  for (const k in state.skills) {
+    const o = skillOverall(state.skills[k]);
+    if (o < 2) items.push({ icon:'v', type:'warn', title:'Weak skill: ' + SKILL_NAMES[k], sub: 'Score ' + o.toFixed(1) + '/5 — focus next' });
+  }
+
+  // Low streak
+  const streak = calcStreak();
+  if (streak === 0 && state.dailyLogs.length > 0) items.push({ icon:'.', type:'warn', title:'Streak broken', sub:'Log today to restart consistency' });
+
+  // Missed weekly review (last review > 8 days)
+  if (state.weeklyReviews.length === 0) {
+    items.push({ icon:'?', type:'info', title:'No weekly reviews yet', sub:'Add your first weekly review' });
+  }
+
+  // No shipped output recently (last 7 days, no completed projects/topics)
+  const recentDone = state.dailyLogs.filter(l => l.date >= new Date(Date.now() - 7*86400000).toISOString().split('T')[0]).length;
+  if (recentDone < 3) items.push({ icon:'>', type:'info', title:'Low daily-log activity', sub:'Only ' + recentDone + ' logs in last 7 days' });
+
+  return items.slice(0, 6);
+}
+
+function nextActions() {
+  const acts = [];
+  // Top weak skill
+  const ws = getWeakStrong();
+  if (ws.weak !== '-') acts.push({ icon:'1', type:'info', title:'Strengthen: ' + ws.weak, sub: 'Currently ' + ws.minV + '/5' });
+  // Earliest in-progress topic
+  outer: for (const phase of Object.values(state.roadmap)) {
+    for (const mod of phase.modules) {
+      for (const t of mod.topics) {
+        if (t.s === 1) { acts.push({ icon:'2', type:'info', title:'Finish: ' + t.n, sub: mod.name }); break outer; }
+      }
+    }
+  }
+  // Highest priority not started topic
+  outer2: for (const phase of Object.values(state.roadmap)) {
+    for (const mod of phase.modules) {
+      for (const t of mod.topics) {
+        if (t.s === 0 && t.p === 'high') { acts.push({ icon:'3', type:'info', title:'Start: ' + t.n, sub: mod.name + ' (high priority)' }); break outer2; }
+      }
+    }
+  }
+  return acts;
+}
+
+/* ==================== FOCUS BAR ==================== */
+function saveFocus() {
+  document.querySelectorAll('.focus-value.editable').forEach(el => {
+    state.focus[el.dataset.key] = el.textContent.trim();
+  });
+  saveState();
+}
+
+function renderFocus() {
+  const els = { priority:'fPriority', oneWin:'fOneWin', bottleneck:'fBottleneck', milestone:'fMilestone' };
+  for (const key in els) {
+    const el = document.getElementById(els[key]);
+    if (el) el.textContent = state.focus[key] || '-';
+  }
+  const ws = getWeakStrong();
+  document.getElementById('fWeak').textContent = ws.weak + ' (' + ws.minV + ')';
+  document.getElementById('fStrong').textContent = ws.strong + ' (' + ws.maxV + ')';
+  document.getElementById('fStreak').textContent = calcStreak() + 'd';
+  // Phase
+  const p1 = phasePct(state.roadmap.phase1), p2 = phasePct(state.roadmap.phase2);
+  let phaseStr = 'Phase 1';
+  if (p1 >= 80) phaseStr = 'Phase 2';
+  if (p2 >= 80) phaseStr = 'Phase 3';
+  document.getElementById('fPhase').textContent = phaseStr;
+}
+
+/* ==================== DASHBOARD ==================== */
+function renderDashboard() {
+  const c = countTopics(state.roadmap);
+  const overall = c.total ? Math.round((c.done/c.total)*100) : 0;
+  const tech = c.techT ? Math.round((c.techD/c.techT)*100) : 0;
+  const fin = c.finT ? Math.round((c.finD/c.finT)*100) : 0;
+  const proj = projectOverallProgress();
+  const streak = calcStreak();
+  const hours = totalHours();
+  const specReady = phasePct(state.roadmap.phase3);
+  const highPct = c.highT ? Math.round((c.highD/c.highT)*100) : 0;
+
+  const stats = [
+    { value: overall+'%', label:'Overall Progress', barPct: overall, color:'accent' },
+    { value: tech+'%', label:'Tech Progress', barPct: tech, color:'purple' },
+    { value: fin+'%', label:'Finance Progress', barPct: fin, color:'success' },
+    { value: proj+'%', label:'Project Progress', barPct: proj, color:'warn' },
+    { value: streak+'d', label:'Day Streak', barPct: Math.min(100, streak*5), color:'accent' },
+    { value: hours.toFixed(0)+'h', label:'Total Hours', barPct: Math.min(100, hours/5), color:'purple' },
+    { value: highPct+'%', label:'High-Priority Done', barPct: highPct, color:'danger' },
+    { value: specReady+'%', label:'HFT Specialization', barPct: specReady, color:'warn' }
+  ];
+
+  document.getElementById('dashStats').innerHTML = stats.map(s => `
+    <div class="stat">
+      <div class="stat-row"><div class="stat-value">${s.value}</div></div>
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-bar"><div class="bar-fill ${s.color}" style="width:${s.barPct}%"></div></div>
+    </div>`).join('');
+
+  // At Risk
+  const risks = atRiskItems();
+  document.getElementById('atRiskList').innerHTML = risks.length ?
+    risks.map(r => `<div class="alert-item ${r.type}"><span class="alert-icon">${r.icon}</span><div class="alert-text"><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.sub)}</small></div></div>`).join('') :
+    '<div class="empty-state">All clear. Keep momentum going.</div>';
+
+  // Next actions
+  const acts = nextActions();
+  document.getElementById('nextActions').innerHTML = acts.length ?
+    acts.map(a => `<div class="alert-item info"><span class="alert-icon">${a.icon}</span><div class="alert-text"><strong>${escapeHtml(a.title)}</strong><small>${escapeHtml(a.sub)}</small></div></div>`).join('') :
+    '<div class="empty-state">Add some topics to get next actions.</div>';
+
+  // Phase progress
+  const phases = [{k:'phase1',n:'Phase 1: Foundation'},{k:'phase2',n:'Phase 2: Integration'},{k:'phase3',n:'Phase 3: HFT Specialization'}];
+  document.getElementById('phaseProgress').innerHTML = phases.map(p => {
+    const pct = phasePct(state.roadmap[p.k]);
+    const color = pct >= 80 ? 'success' : pct >= 40 ? 'warn' : 'danger';
+    return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:var(--tx-sm);margin-bottom:6px"><span style="font-weight:600">${p.n}</span><span style="font-weight:700;color:var(--accent)">${pct}%</span></div><div class="bar"><div class="bar-fill ${color}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  // Habits
+  const todayLog = state.dailyLogs.find(l => l.date === today());
+  const habits = [
+    { label:'Tech', target:1.5, done: todayLog?safeNum(todayLog.techH):0, color:'var(--accent)' },
+    { label:'Finance', target:1.5, done: todayLog?safeNum(todayLog.finH):0, color:'var(--success)' },
+    { label:'Project', target:1, done: todayLog?safeNum(todayLog.projH):0, color:'var(--warn)' },
+    { label:'Revision', target:0.5, done: todayLog?safeNum(todayLog.revH):0, color:'var(--purple)' }
+  ];
+  document.getElementById('habitGrid').innerHTML = habits.map(h => {
+    const pct = Math.min(100, Math.round((h.done/h.target)*100));
+    return `<div class="habit"><div class="ring" style="background:conic-gradient(${h.color} ${pct*3.6}deg, var(--surface-3) 0deg)"><span>${h.done}h</span></div><div class="ring-label">${h.label}</div><div class="ring-target">target ${h.target}h</div></div>`;
+  }).join('');
+
+  renderMonthlyChart();
+  // Update revision tab badge
+  const overdue = state.revisions.filter(r => r.nextDate && r.nextDate < today()).length;
+  const badge = document.getElementById('tabBadgeRevision');
+  if (overdue > 0) { badge.textContent = overdue; badge.style.display = 'inline-block'; }
+  else badge.style.display = 'none';
+}
+
+/* ==================== ROADMAP ==================== */
+let rmFilter = { cat:'all', status:'all', priority:'all' };
+
+document.getElementById('roadmapFilters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill');
+  if (!pill) return;
+  const filter = pill.dataset.filter;
+  document.querySelectorAll(`#roadmapFilters .pill[data-filter="${filter}"]`).forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  rmFilter[filter] = pill.dataset.value;
+  renderRoadmap();
+});
+
+function topicMatches(topic, mod) {
+  if (rmFilter.cat !== 'all' && mod.cat !== rmFilter.cat) return false;
+  if (rmFilter.status !== 'all' && String(topic.s) !== rmFilter.status) return false;
+  if (rmFilter.priority !== 'all' && topic.p !== rmFilter.priority) return false;
+  return true;
+}
+
+function renderRoadmap() {
+  const container = document.getElementById('roadmapContainer');
+  let html = '';
+  for (const phaseKey of ['phase1','phase2','phase3']) {
+    const phase = state.roadmap[phaseKey];
+    const pPct = phasePct(phase);
+    html += `<div class="collapse-head" onclick="toggleCollapse(this)"><span><strong>${phase.name}</strong> &nbsp; <span class="badge badge-accent">${pPct}%</span></span><span class="arrow">&#9654;</span></div>`;
+    html += `<div class="collapse-body ${pPct < 100 ? 'open' : ''}">`;
+    phase.modules.forEach((mod, mi) => {
+      const visible = mod.topics.filter(t => topicMatches(t, mod));
+      if (visible.length === 0) return;
+      const mDone = mod.topics.filter(t => t.s === 2).length;
+      const mPct = mod.topics.length ? Math.round((mDone/mod.topics.length)*100) : 0;
+      const catBadge = mod.cat === 'tech' ? 'badge-purple' : mod.cat === 'finance' ? 'badge-success' : 'badge-warn';
+      html += `<div class="collapse-head" onclick="toggleCollapse(this)" style="margin-top:8px"><span><span class="badge ${catBadge}">${mod.cat.toUpperCase()}</span> &nbsp; <strong>${mod.name}</strong> &nbsp; <span class="badge badge-neutral">${mPct}%</span></span><span class="arrow">&#9654;</span></div>`;
+      html += `<div class="collapse-body">`;
+      html += `<div class="bar mb-2" style="margin-bottom:10px"><div class="bar-fill accent" style="width:${mPct}%"></div></div>`;
+      mod.topics.forEach((t, ti) => {
+        if (!topicMatches(t, mod)) return;
+        const cls = t.s === 2 ? 'done' : t.s === 1 ? 'in-progress' : '';
+        const pBadge = t.p === 'high' ? 'badge-danger' : t.p === 'medium' ? 'badge-warn' : 'badge-neutral';
+        html += `<div class="check-item ${cls}">
+          <input type="checkbox" ${t.s===2?'checked':''} onchange="toggleTopic('${phaseKey}',${mi},${ti},this.checked)">
+          <label>${escapeHtml(t.n)}</label>
+          <select onchange="setTopicStatus('${phaseKey}',${mi},${ti},this.value)" style="width:auto;padding:3px 6px;font-size:var(--tx-xs)">
+            <option value="0" ${t.s===0?'selected':''}>Not Started</option>
+            <option value="1" ${t.s===1?'selected':''}>In Progress</option>
+            <option value="2" ${t.s===2?'selected':''}>Completed</option>
+          </select>
+          <span class="badge ${pBadge}">${t.p}</span>
+        </div>`;
+      });
+      html += `<div class="think-box"><h4>Apply: Thinking Framework</h4><ol>
+        <li>What does it do?</li><li>How does it work?</li><li>Where is the bottleneck?</li>
+        <li>How can it be made faster?</li><li>What can fail in real world?</li></ol></div>`;
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function toggleTopic(phase, mi, ti, checked) {
+  state.roadmap[phase].modules[mi].topics[ti].s = checked ? 2 : 0;
+  saveState(); renderAll();
+}
+function setTopicStatus(phase, mi, ti, val) {
+  state.roadmap[phase].modules[mi].topics[ti].s = parseInt(val);
+  saveState(); renderAll();
+}
+
+/* ==================== DAILY LOG ==================== */
+function quickLog() {
+  const date = document.getElementById('qlDate').value || today();
+  const entry = {
+    date,
+    techH: safeNum(document.getElementById('qlTech').value),
+    finH: safeNum(document.getElementById('qlFin').value),
+    projH: safeNum(document.getElementById('qlProj').value),
+    revH: safeNum(document.getElementById('qlRev').value),
+    energy: 3, quality: 3,
+    techTopic:'', finTopic:'',
+    planned:'', actual: document.getElementById('qlNote').value
+  };
+  // If existing entry on same date, merge
+  const existing = state.dailyLogs.findIndex(l => l.date === date);
+  if (existing >= 0) state.dailyLogs[existing] = { ...state.dailyLogs[existing], ...entry };
+  else state.dailyLogs.push(entry);
+  state.dailyLogs.sort((a,b) => b.date.localeCompare(a.date));
+  saveState(); renderAll();
+  ['qlTech','qlFin','qlProj','qlRev'].forEach(id => document.getElementById(id).value = 0);
+  document.getElementById('qlNote').value = '';
+}
+
+function addDailyLog() {
+  const date = document.getElementById('dDate').value;
+  if (!date) { alert('Select a date'); return; }
+  const entry = {
+    date,
+    techH: safeNum(document.getElementById('dTech').value),
+    finH: safeNum(document.getElementById('dFin').value),
+    projH: safeNum(document.getElementById('dProj').value),
+    revH: safeNum(document.getElementById('dRev').value),
+    energy: parseInt(document.getElementById('dEnergy').value)||3,
+    quality: parseInt(document.getElementById('dQuality').value)||3,
+    techTopic: document.getElementById('dTechTopic').value,
+    finTopic: document.getElementById('dFinTopic').value,
+    planned: document.getElementById('dPlanned').value,
+    actual: document.getElementById('dActual').value
+  };
+  const existing = state.dailyLogs.findIndex(l => l.date === date);
+  if (existing >= 0) state.dailyLogs[existing] = entry;
+  else state.dailyLogs.push(entry);
+  state.dailyLogs.sort((a,b) => b.date.localeCompare(a.date));
+  saveState(); renderAll();
+  ['dTechTopic','dFinTopic','dPlanned','dActual'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteDaily(idx) {
+  if (!confirm('Delete this entry?')) return;
+  state.dailyLogs.splice(idx, 1);
+  saveState(); renderAll();
+}
+
+function renderDaily() {
+  document.getElementById('qlDate').value = today();
+  document.getElementById('dDate').value = today();
+  const tbody = document.querySelector('#dailyTable tbody');
+  tbody.innerHTML = state.dailyLogs.length ? state.dailyLogs.map((l, i) => {
+    const total = safeNum(l.techH)+safeNum(l.finH)+safeNum(l.projH)+safeNum(l.revH);
+    const eStars = '*'.repeat(l.energy||0);
+    const qStars = '*'.repeat(l.quality||0);
+    const note = l.actual || l.notes || '';
+    const topic = l.techTopic || l.finTopic || '';
+    return `<tr><td class="no-wrap">${l.date}</td><td>${l.techH||0}</td><td>${l.finH||0}</td><td>${l.projH||0}</td><td>${l.revH||0}</td><td><strong>${total.toFixed(1)}</strong></td><td>${eStars}</td><td>${qStars}</td><td>${escapeHtml(topic).slice(0,40)}</td><td>${escapeHtml(note).slice(0,60)}</td><td><button class="btn btn-sm btn-ghost" onclick="deleteDaily(${i})">x</button></td></tr>`;
+  }).join('') : '<tr><td colspan="11" class="empty-state">No entries yet. Use Quick Log above to start.</td></tr>';
+}
+
+/* ==================== WEEKLY REVIEW ==================== */
+function addWeekly() {
+  const w = {
+    week: document.getElementById('wWeek').value,
+    dateRange: document.getElementById('wDate').value,
+    shipped: document.getElementById('wShipped').value,
+    fake: document.getElementById('wFake').value,
+    bottleneck: document.getElementById('wBottleneck').value,
+    constraint: document.getElementById('wConstraint').value,
+    learned: document.getElementById('wLearned').value,
+    struggled: document.getElementById('wStruggled').value,
+    sci: document.getElementById('wSCI').value,
+    goals: document.getElementById('wGoals').value,
+    date: today()
+  };
+  if (!w.week) { alert('Enter week label'); return; }
+  state.weeklyReviews.unshift(w);
+  saveState(); renderWeekly(); renderDashboard();
+  ['wWeek','wDate','wShipped','wFake','wBottleneck','wConstraint','wLearned','wStruggled','wSCI','wGoals'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteWeekly(idx) {
+  if (!confirm('Delete this review?')) return;
+  state.weeklyReviews.splice(idx, 1);
+  saveState(); renderWeekly();
+}
+
+function renderWeekly() {
+  const list = document.getElementById('weeklyList');
+  if (!state.weeklyReviews.length) {
+    list.innerHTML = '<div class="card empty-state">No weekly reviews yet. The first one is the hardest — be honest, not nice.</div>';
+    return;
+  }
+  list.innerHTML = state.weeklyReviews.map((w, i) => `
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">${escapeHtml(w.week)}</div><div class="card-subtitle">${escapeHtml(w.dateRange||'')}</div></div>
+        <button class="btn btn-sm btn-ghost" onclick="deleteWeekly(${i})">Delete</button>
+      </div>
+      <div class="grid-2">
+        <div><h4 style="font-size:var(--tx-xs);color:var(--success);text-transform:uppercase;margin-bottom:4px">Shipped (real output)</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.shipped||'-')}</p></div>
+        <div><h4 style="font-size:var(--tx-xs);color:var(--danger);text-transform:uppercase;margin-bottom:4px">Fake productivity</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.fake||'-')}</p></div>
+      </div>
+      <div class="grid-2 mt-3">
+        <div><h4 style="font-size:var(--tx-xs);color:var(--warn);text-transform:uppercase;margin-bottom:4px">Bottleneck</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.bottleneck||'-')}</p></div>
+        <div><h4 style="font-size:var(--tx-xs);color:var(--accent);text-transform:uppercase;margin-bottom:4px">Top constraint next week</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.constraint||'-')}</p></div>
+      </div>
+      <div class="grid-2 mt-3">
+        <div><h4 style="font-size:var(--tx-xs);color:var(--text-3);text-transform:uppercase;margin-bottom:4px">Learned</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.learned||'-')}</p></div>
+        <div><h4 style="font-size:var(--tx-xs);color:var(--text-3);text-transform:uppercase;margin-bottom:4px">Struggled with</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.struggled||'-')}</p></div>
+      </div>
+      <div class="mt-3"><h4 style="font-size:var(--tx-xs);color:var(--purple);text-transform:uppercase;margin-bottom:4px">Stop / Continue / Improve</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.sci||'-')}</p></div>
+      <div class="mt-3"><h4 style="font-size:var(--tx-xs);color:var(--accent);text-transform:uppercase;margin-bottom:4px">Next week goals</h4><p class="text-sm" style="white-space:pre-wrap">${escapeHtml(w.goals||'-')}</p></div>
+    </div>`).join('');
+}
+
+/* ==================== SKILLS ==================== */
+function renderSkills() {
+  const container = document.getElementById('skillSliders');
+  container.innerHTML = Object.entries(SKILL_NAMES).map(([k,v]) => {
+    const s = state.skills[k];
+    const overall = skillOverall(s);
+    return `<div class="skill-row">
+      <span class="skill-name">${v}</span>
+      <select onchange="updateSkill('${k}','knowledge',this.value)">
+        ${[1,2,3,4,5].map(n => `<option value="${n}" ${s.knowledge==n?'selected':''}>${n}</option>`).join('')}
+      </select>
+      <select onchange="updateSkill('${k}','application',this.value)">
+        ${[1,2,3,4,5].map(n => `<option value="${n}" ${s.application==n?'selected':''}>${n}</option>`).join('')}
+      </select>
+      <select onchange="updateSkill('${k}','recall',this.value)">
+        ${[1,2,3,4,5].map(n => `<option value="${n}" ${s.recall==n?'selected':''}>${n}</option>`).join('')}
+      </select>
+      <input type="number" min="0" max="50" value="${s.evidence}" onchange="updateSkill('${k}','evidence',this.value)" style="text-align:center">
+      <span class="skill-overall">${overall.toFixed(1)}</span>
+    </div>`;
+  }).join('');
+  drawRadar();
+  renderSkillAnalysis();
+}
+
+function updateSkill(key, dim, val) {
+  state.skills[key][dim] = parseInt(val) || 0;
+  saveState(); renderSkills(); renderFocus(); renderDashboard();
+}
+
+function saveSkillSnapshot() {
+  const snap = { date: today(), scores: {} };
+  for (const k in state.skills) snap.scores[k] = skillOverall(state.skills[k]);
+  state.skillHistory.push(snap);
+  saveState();
+  alert('Snapshot saved for ' + today());
+}
+
+function drawRadar() {
+  const canvas = document.getElementById('radarChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 50;
+  ctx.clearRect(0,0,w,h);
+
+  const keys = Object.keys(SKILL_NAMES);
+  const labels = Object.values(SKILL_NAMES).map(n => n.length > 14 ? n.slice(0,14)+'..' : n);
+  const n = keys.length;
+  const angleStep = (2 * Math.PI) / n;
+  const cs = getComputedStyle(document.documentElement);
+  const borderC = cs.getPropertyValue('--border').trim();
+  const textC = cs.getPropertyValue('--text').trim();
+  const accentC = cs.getPropertyValue('--accent').trim();
+
+  // Grid rings
+  for (let ring = 1; ring <= 5; ring++) {
+    ctx.beginPath();
+    const rr = (ring/5)*r;
+    for (let i = 0; i <= n; i++) {
+      const a = i * angleStep - Math.PI/2;
+      const x = cx + rr*Math.cos(a), y = cy + rr*Math.sin(a);
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = borderC; ctx.lineWidth = 0.5; ctx.stroke();
+  }
+
+  // Axes
+  for (let i = 0; i < n; i++) {
+    const a = i * angleStep - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a));
+    ctx.strokeStyle = borderC; ctx.lineWidth = 0.5; ctx.stroke();
+  }
+
+  // Data polygon
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const idx = i % n;
+    const a = idx * angleStep - Math.PI/2;
+    const val = skillOverall(state.skills[keys[idx]]);
+    const rr = (val/5)*r;
+    const x = cx + rr*Math.cos(a), y = cy + rr*Math.sin(a);
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.fillStyle = accentC + '33';
+  ctx.fill();
+  ctx.strokeStyle = accentC;
+  ctx.lineWidth = 2; ctx.stroke();
+
+  // Dots and labels
+  for (let i = 0; i < n; i++) {
+    const a = i * angleStep - Math.PI/2;
+    const val = skillOverall(state.skills[keys[i]]);
+    const rr = (val/5)*r;
+    ctx.beginPath();
+    ctx.arc(cx + rr*Math.cos(a), cy + rr*Math.sin(a), 3.5, 0, 2*Math.PI);
+    ctx.fillStyle = accentC; ctx.fill();
+    const lx = cx + (r+22)*Math.cos(a), ly = cy + (r+22)*Math.sin(a);
+    ctx.fillStyle = textC;
+    ctx.font = '10px -apple-system, "Segoe UI", sans-serif';
+    const cosA = Math.cos(a);
+    ctx.textAlign = Math.abs(cosA) < 0.2 ? 'center' : (cosA > 0 ? 'left' : 'right');
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labels[i], lx, ly);
+  }
+}
+
+function renderSkillAnalysis() {
+  const scored = Object.keys(SKILL_NAMES).map(k => ({ k, name: SKILL_NAMES[k], score: skillOverall(state.skills[k]) }));
+  scored.sort((a,b) => a.score - b.score);
+  const weak = scored.filter(s => s.score < 3);
+  const strong = scored.filter(s => s.score >= 3.5).reverse();
+
+  document.getElementById('weakAreas').innerHTML = weak.length ? weak.map(s => {
+    const sk = state.skills[s.k];
+    return `<div style="padding:6px 0;font-size:var(--tx-sm)"><div class="flex justify-between items-center"><span><span class="badge badge-danger">${s.score.toFixed(1)}</span> ${s.name}</span></div><div class="text-xs text-muted" style="margin-top:2px">K:${sk.knowledge} A:${sk.application} R:${sk.recall} E:${sk.evidence}</div></div>`;
+  }).join('') : '<p class="text-sm text-muted">No weak areas yet — keep building.</p>';
+
+  document.getElementById('strongAreas').innerHTML = strong.length ? strong.map(s => {
+    const sk = state.skills[s.k];
+    return `<div style="padding:6px 0;font-size:var(--tx-sm)"><div class="flex justify-between items-center"><span><span class="badge badge-success">${s.score.toFixed(1)}</span> ${s.name}</span></div><div class="text-xs text-muted" style="margin-top:2px">K:${sk.knowledge} A:${sk.application} R:${sk.recall} E:${sk.evidence}</div></div>`;
+  }).join('') : '<p class="text-sm text-muted">Build strengths through evidence — code, projects, problems solved.</p>';
+}
+
+/* ==================== PROJECTS ==================== */
+function renderProjects() {
+  document.getElementById('projectList').innerHTML = state.projects.map((p, i) => {
+    const sBadge = p.status === 'Completed' ? 'badge-success' : p.status === 'In Progress' ? 'badge-accent' : 'badge-neutral';
+    const stale = p.status === 'In Progress' && p.lastTouched && daysBetween(today(), p.lastTouched) > 14;
+    return `<div class="project-card">
+      <div class="project-head">
+        <div>
+          <div class="project-title">${escapeHtml(p.name)}</div>
+          <div class="project-meta">
+            <span class="badge ${sBadge}">${p.status}</span>
+            <span class="badge badge-info">${p.progress}%</span>
+            ${stale ? '<span class="badge badge-warn">STALE</span>' : ''}
+            ${p.repo ? `<a href="${escapeHtml(p.repo)}" target="_blank" class="badge badge-purple">Repo</a>` : ''}
+          </div>
+        </div>
+        <div class="card-actions">
+          <select onchange="updateProject(${i},'status',this.value); touchProject(${i})">
+            <option ${p.status==='Not Started'?'selected':''}>Not Started</option>
+            <option ${p.status==='In Progress'?'selected':''}>In Progress</option>
+            <option ${p.status==='Completed'?'selected':''}>Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bar" style="height:6px;margin-bottom:14px"><div class="bar-fill accent" style="width:${p.progress}%"></div></div>
+
+      <div class="grid-2">
+        <div class="field"><label>Objective</label><textarea rows="2" onblur="updateProject(${i},'objective',this.value); touchProject(${i})">${escapeHtml(p.objective||'')}</textarea></div>
+        <div class="field"><label>Why it matters (HFT/Quant relevance)</label><textarea rows="2" onblur="updateProject(${i},'whyMatters',this.value); touchProject(${i})">${escapeHtml(p.whyMatters||'')}</textarea></div>
+      </div>
+
+      <div class="project-section">
+        <h4>Modules</h4>
+        ${p.modules.map((m, mi) => {
+          const checked = (p.completed||[]).includes(m);
+          return `<div class="check-item ${checked?'done':''}"><input type="checkbox" ${checked?'checked':''} onchange="toggleProjMod(${i},${mi},this.checked); touchProject(${i})"><label>${escapeHtml(m)}</label></div>`;
+        }).join('')}
+      </div>
+
+      <div class="grid-2 mt-3">
+        <div class="field"><label>Architecture notes</label><textarea rows="3" onblur="updateProject(${i},'architecture',this.value); touchProject(${i})" placeholder="Module structure, data flow, design decisions...">${escapeHtml(p.architecture||'')}</textarea></div>
+        <div class="field"><label>Performance / benchmark</label><textarea rows="3" onblur="updateProject(${i},'performance',this.value); touchProject(${i})" placeholder="Latency numbers, throughput, profiling results...">${escapeHtml(p.performance||'')}</textarea></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>Risks / failure cases</label><textarea rows="3" onblur="updateProject(${i},'risks',this.value); touchProject(${i})" placeholder="What can go wrong? Edge cases? Race conditions?">${escapeHtml(p.risks||'')}</textarea></div>
+        <div class="field"><label>Pending tasks</label><textarea rows="3" onblur="updateProject(${i},'pending',this.value); touchProject(${i})">${escapeHtml(p.pending||'')}</textarea></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>Bugs / issues</label><textarea rows="2" onblur="updateProject(${i},'bugs',this.value); touchProject(${i})">${escapeHtml(p.bugs||'')}</textarea></div>
+        <div class="field"><label>Learnings</label><textarea rows="2" onblur="updateProject(${i},'learnings',this.value); touchProject(${i})">${escapeHtml(p.learnings||'')}</textarea></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>Resume bullet draft</label><textarea rows="2" onblur="updateProject(${i},'resumeBullet',this.value)" placeholder="Action verb + what you built + measurable outcome">${escapeHtml(p.resumeBullet||'')}</textarea></div>
+        <div class="field"><label>Interview talking points</label><textarea rows="2" onblur="updateProject(${i},'talkingPoints',this.value)" placeholder="Architecture decisions, tradeoffs, what you learned, what you'd do differently">${escapeHtml(p.talkingPoints||'')}</textarea></div>
+      </div>
+
+      <div class="field"><label>GitHub / Demo URL</label><input type="url" value="${escapeHtml(p.repo||'')}" onblur="updateProject(${i},'repo',this.value)" placeholder="https://github.com/..."></div>
+    </div>`;
+  }).join('');
+}
+
+function updateProject(idx, key, val) {
+  if (typeof val === 'string') val = val.trim();
+  state.projects[idx][key] = val;
+  saveState();
+  if (key === 'status') renderProjects();
+  renderDashboard();
+}
+
+function touchProject(idx) {
+  state.projects[idx].lastTouched = today();
+  saveState();
+}
+
+function toggleProjMod(pi, mi, checked) {
+  const p = state.projects[pi];
+  const mod = p.modules[mi];
+  if (!p.completed) p.completed = [];
+  if (checked) { if (!p.completed.includes(mod)) p.completed.push(mod); }
+  else { p.completed = p.completed.filter(m => m !== mod); }
+  const total = p.modules.length;
+  const done = p.completed.length;
+  p.progress = Math.round((done/total)*100);
+  if (done === total && total > 0) p.status = 'Completed';
+  else if (done > 0) p.status = 'In Progress';
+  saveState(); renderProjects(); renderDashboard();
+}
+
+/* ==================== REVISION ==================== */
+function addRevision() {
+  const topic = document.getElementById('rTopic').value.trim();
+  if (!topic) { alert('Enter topic'); return; }
+  state.revisions.push({
+    topic,
+    lastRevised: document.getElementById('rDate').value,
+    nextDate: document.getElementById('rNext').value,
+    confidence: parseInt(document.getElementById('rConf').value) || 3,
+    explain: parseInt(document.getElementById('rExplain').value) || 0,
+    solve: parseInt(document.getElementById('rSolve').value) || 0,
+    connect: parseInt(document.getElementById('rConnect').value) || 0
+  });
+  saveState(); renderRevision(); renderDashboard();
+  document.getElementById('rTopic').value = '';
+}
+
+function deleteRevision(idx) {
+  if (!confirm('Delete this topic?')) return;
+  state.revisions.splice(idx, 1);
+  saveState(); renderRevision(); renderDashboard();
+}
+
+function updateRevisionField(idx, key, val) {
+  const v = (key === 'topic' || key === 'lastRevised' || key === 'nextDate') ? val : parseInt(val);
+  state.revisions[idx][key] = v;
+  saveState(); renderRevision(); renderDashboard();
+}
+
+function renderRevision() {
+  const td = today();
+  const tbody = document.querySelector('#revisionTable tbody');
+  if (!state.revisions.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-state">No topics yet. Add what you need to revise.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.revisions.map((r, i) => {
+    let statusCls = 'badge-success', statusTxt = 'On Track';
+    if (r.nextDate) {
+      if (r.nextDate < td) { statusCls = 'badge-danger'; statusTxt = 'Overdue ' + daysBetween(td, r.nextDate) + 'd'; }
+      else {
+        const diff = daysBetween(r.nextDate, td);
+        if (diff <= 3) { statusCls = 'badge-warn'; statusTxt = 'Due in ' + diff + 'd'; }
+      }
+    } else if (r.confidence < 3) { statusCls = 'badge-warn'; statusTxt = 'Needs revision'; }
+    const recall = recallScore(r);
+    const recallCls = recall >= 75 ? 'badge-success' : recall >= 50 ? 'badge-warn' : 'badge-danger';
+    return `<tr>
+      <td><strong>${escapeHtml(r.topic)}</strong></td>
+      <td><input type="date" value="${r.lastRevised||''}" onchange="updateRevisionField(${i},'lastRevised',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)"></td>
+      <td><input type="date" value="${r.nextDate||''}" onchange="updateRevisionField(${i},'nextDate',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)"></td>
+      <td><select onchange="updateRevisionField(${i},'confidence',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)">${[1,2,3,4,5].map(n => `<option value="${n}" ${r.confidence==n?'selected':''}>${n}</option>`).join('')}</select></td>
+      <td><select onchange="updateRevisionField(${i},'explain',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)"><option value="0" ${r.explain==0?'selected':''}>No</option><option value="1" ${r.explain==1?'selected':''}>~</option><option value="2" ${r.explain==2?'selected':''}>Yes</option></select></td>
+      <td><select onchange="updateRevisionField(${i},'solve',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)"><option value="0" ${r.solve==0?'selected':''}>No</option><option value="1" ${r.solve==1?'selected':''}>Hint</option><option value="2" ${r.solve==2?'selected':''}>Yes</option></select></td>
+      <td><select onchange="updateRevisionField(${i},'connect',this.value)" style="padding:3px 6px;font-size:var(--tx-xs)"><option value="0" ${r.connect==0?'selected':''}>No</option><option value="1" ${r.connect==1?'selected':''}>Idea</option><option value="2" ${r.connect==2?'selected':''}>Built</option></select></td>
+      <td><span class="badge ${recallCls}">${recall}</span></td>
+      <td><span class="badge ${statusCls}">${statusTxt}</span></td>
+      <td><button class="btn btn-sm btn-ghost" onclick="deleteRevision(${i})">x</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ==================== INTERVIEW OS ==================== */
+function addDSA() {
+  state.interview.dsa.push({
+    topic: document.getElementById('dsaTopic').value,
+    difficulty: document.getElementById('dsaDiff').value,
+    name: document.getElementById('dsaName').value || 'Untitled',
+    date: document.getElementById('dsaDate').value || today()
+  });
+  saveState(); renderInterview();
+  document.getElementById('dsaName').value = '';
+}
+
+function addMock() {
+  if (!document.getElementById('mockNotes').value) { alert('Add notes'); return; }
+  state.interview.mocks.unshift({
+    date: document.getElementById('mockDate').value || today(),
+    type: document.getElementById('mockType').value,
+    notes: document.getElementById('mockNotes').value
+  });
+  saveState(); renderInterview();
+  document.getElementById('mockNotes').value = '';
+}
+
+function addResumeBullet() {
+  const text = document.getElementById('rbInput').value.trim();
+  if (!text) return;
+  state.interview.resume.unshift({ text, date: today() });
+  saveState(); renderInterview();
+  document.getElementById('rbInput').value = '';
+}
+
+function addFAQ() {
+  const q = document.getElementById('faqQ').value.trim();
+  const a = document.getElementById('faqA').value.trim();
+  if (!q || !a) { alert('Both Q & A needed'); return; }
+  state.interview.faq.unshift({ q, a, date: today() });
+  saveState(); renderInterview();
+  document.getElementById('faqQ').value = ''; document.getElementById('faqA').value = '';
+}
+
+function addMistake() {
+  const text = document.getElementById('mistakeText').value.trim();
+  if (!text) return;
+  state.interview.mistakes.unshift({ text, date: today() });
+  saveState(); renderInterview();
+  document.getElementById('mistakeText').value = '';
+}
+
+function deleteInterviewItem(category, idx) {
+  if (!confirm('Delete?')) return;
+  state.interview[category].splice(idx, 1);
+  saveState(); renderInterview();
+}
+
+function updateTheory(areaIdx, topicIdx, val) {
+  state.interview.theory[areaIdx].confidence[topicIdx] = parseInt(val);
+  saveState(); renderInterview();
+}
+
+function renderInterview() {
+  document.getElementById('dsaDate').value = today();
+  document.getElementById('mockDate').value = today();
+
+  const dsa = state.interview.dsa;
+  const easy = dsa.filter(d => d.difficulty === 'Easy').length;
+  const med = dsa.filter(d => d.difficulty === 'Medium').length;
+  const hard = dsa.filter(d => d.difficulty === 'Hard').length;
+  document.getElementById('interviewStats').innerHTML = [
+    {v: dsa.length, l:'DSA Solved'},
+    {v: med + hard, l:'Medium+Hard'},
+    {v: state.interview.mocks.length, l:'Mocks Logged'},
+    {v: state.interview.resume.length, l:'Resume Bullets'}
+  ].map(s => `<div class="stat"><div class="stat-row"><div class="stat-value">${s.v}</div></div><div class="stat-label">${s.l}</div></div>`).join('');
+
+  // DSA counter table
+  const topicCounts = {};
+  dsa.forEach(d => topicCounts[d.topic] = (topicCounts[d.topic]||0) + 1);
+  document.getElementById('dsaCounter').innerHTML = `<div style="font-size:var(--tx-xs);color:var(--text-3);margin-bottom:6px">Easy: ${easy} &nbsp; Medium: ${med} &nbsp; Hard: ${hard}</div>` +
+    (Object.keys(topicCounts).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + Object.entries(topicCounts).map(([k,v]) => `<span class="badge badge-accent">${k}: ${v}</span>`).join('') + '</div>' : '<p class="text-xs text-muted">No problems logged yet.</p>') +
+    `<div class="mt-3" style="max-height:180px;overflow-y:auto">${dsa.slice().reverse().slice(0,8).map((d,realIdx) => {
+      const i = dsa.length - 1 - realIdx;
+      return `<div style="padding:5px 0;font-size:var(--tx-xs);border-bottom:1px solid var(--border)"><strong>${escapeHtml(d.name)}</strong> &nbsp; <span class="badge badge-neutral">${d.topic}</span> <span class="badge ${d.difficulty==='Hard'?'badge-danger':d.difficulty==='Medium'?'badge-warn':'badge-success'}">${d.difficulty}</span> <span class="text-muted">${d.date}</span> <button class="btn btn-sm btn-ghost" style="float:right" onclick="deleteInterviewItem('dsa',${i})">x</button></div>`;
+    }).join('')}</div>`;
+
+  // Theory
+  document.getElementById('theoryList').innerHTML = state.interview.theory.map((t, ai) => `
+    <div class="mt-3">
+      <h4 style="font-size:var(--tx-sm);font-weight:700;margin-bottom:6px">${t.area}</h4>
+      ${t.topics.map((topic, ti) => {
+        const conf = t.confidence[ti] || 0;
+        const cls = conf >= 4 ? 'badge-success' : conf >= 2 ? 'badge-warn' : 'badge-danger';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:var(--tx-xs)">
+          <span>${escapeHtml(topic)}</span>
+          <select onchange="updateTheory(${ai},${ti},this.value)" style="padding:2px 6px;font-size:var(--tx-xs);width:70px">
+            ${[0,1,2,3,4,5].map(n => `<option value="${n}" ${conf==n?'selected':''}>${n}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+
+  // Mocks
+  document.getElementById('mockList').innerHTML = state.interview.mocks.length ?
+    state.interview.mocks.slice(0, 5).map((m, i) => `<div class="alert-item info"><div class="alert-text"><strong>${escapeHtml(m.type)} - ${m.date}</strong><small style="white-space:pre-wrap">${escapeHtml(m.notes)}</small></div><button class="btn btn-sm btn-ghost" onclick="deleteInterviewItem('mocks',${i})">x</button></div>`).join('') :
+    '<p class="text-xs text-muted">No mocks logged yet.</p>';
+
+  // Resume bullets
+  document.getElementById('resumeBullets').innerHTML = state.interview.resume.length ?
+    state.interview.resume.map((r, i) => `<div class="alert-item info"><div class="alert-text" style="font-family:var(--mono);font-size:var(--tx-xs)">${escapeHtml(r.text)}<small>${r.date}</small></div><button class="btn btn-sm btn-ghost" onclick="deleteInterviewItem('resume',${i})">x</button></div>`).join('') :
+    '<p class="text-xs text-muted">Build your resume bullet bank as you complete projects.</p>';
+
+  // FAQ
+  document.getElementById('faqList').innerHTML = state.interview.faq.length ?
+    state.interview.faq.map((f, i) => `<div class="journal-entry"><div class="journal-meta"><strong>Q: ${escapeHtml(f.q)}</strong><button class="btn btn-sm btn-ghost" onclick="deleteInterviewItem('faq',${i})">x</button></div><div class="journal-content">${escapeHtml(f.a)}</div></div>`).join('') :
+    '<p class="text-xs text-muted">Build your Q&A bank for fast revision.</p>';
+
+  // Mistakes
+  document.getElementById('mistakeList').innerHTML = state.interview.mistakes.length ?
+    state.interview.mistakes.map((m, i) => `<div class="alert-item warn"><div class="alert-text"><strong>${m.date}</strong><small style="white-space:pre-wrap">${escapeHtml(m.text)}</small></div><button class="btn btn-sm btn-ghost" onclick="deleteInterviewItem('mistakes',${i})">x</button></div>`).join('') :
+    '<p class="text-xs text-muted">Log every interview mistake — they\'re your most valuable data.</p>';
+}
+
+/* ==================== GROWTH & CAREER ==================== */
+function renderGrowth() {
+  const c = countTopics(state.roadmap);
+  const projDone = state.projects.filter(p => p.status === 'Completed').length;
+  const stats = [
+    { v: calcStreak()+'d', l:'Current Streak' },
+    { v: totalHours().toFixed(0)+'h', l:'Total Hours' },
+    { v: c.done+'/'+c.total, l:'Topics Done' },
+    { v: projDone+'/'+state.projects.length, l:'Projects Complete' },
+    { v: state.dailyLogs.length, l:'Daily Logs' },
+    { v: state.weeklyReviews.length, l:'Weekly Reviews' }
+  ];
+  document.getElementById('growthStats').innerHTML = stats.map(s => `<div class="stat"><div class="stat-value">${s.v}</div><div class="stat-label">${s.l}</div></div>`).join('');
+
+  // Role readiness
+  const roleHTML = Object.entries(ROLE_PROFILES).map(([role, weights]) => {
+    let weightedSum = 0, totalWeight = 0, gaps = [];
+    for (const k in weights) {
+      const w = weights[k];
+      const score = skillOverall(state.skills[k]);
+      weightedSum += score * w;
+      totalWeight += 5 * w;
+      if (score < 3) gaps.push({ name: SKILL_NAMES[k], score, weight: w });
+    }
+    const readiness = Math.round((weightedSum / totalWeight) * 100);
+    const isPrimary = state.career.targetRole === role;
+    return `<div class="role-card" ${isPrimary ? 'style="border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)"' : ''}>
+      <div class="role-name">
+        <span>${role} ${isPrimary ? '<span class="badge badge-accent">Primary</span>' : ''}</span>
+        <span class="role-readiness">${readiness}%</span>
+      </div>
+      <div class="bar"><div class="bar-fill ${readiness >= 70 ? 'success' : readiness >= 40 ? 'warn' : 'danger'}" style="width:${readiness}%"></div></div>
+      <div style="margin-top:10px;font-size:var(--tx-xs);color:var(--text-3)">Top gaps:</div>
+      <div class="role-skills">
+        ${gaps.slice(0,5).map(g => `<div class="role-skill"><span>${g.name}</span><span class="gap">${g.score.toFixed(1)}/5</span></div>`).join('') || '<div class="text-xs text-muted">No major gaps</div>'}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('roleMatrix').innerHTML = roleHTML;
+
+  // Career fields
+  document.getElementById('cTargetRole').value = state.career.targetRole || 'All Three (decide later)';
+  document.getElementById('cPhase').value = state.career.phase || 'Phase 1: Foundation';
+  document.getElementById('cMilestone').value = state.career.milestone || '';
+  document.getElementById('cTimeline').value = state.career.timeline || '';
+  document.getElementById('cWhy').value = state.career.why || '';
+  renderGrowthChart();
+}
+
+function saveCareer() {
+  state.career = {
+    targetRole: document.getElementById('cTargetRole').value,
+    phase: document.getElementById('cPhase').value,
+    milestone: document.getElementById('cMilestone').value,
+    timeline: document.getElementById('cTimeline').value,
+    why: document.getElementById('cWhy').value
+  };
+  saveState(); renderGrowth();
+}
+
+/* ==================== JOURNAL ==================== */
+let journalFilter = 'all';
+
+document.getElementById('journalFilters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill');
+  if (!pill) return;
+  document.querySelectorAll('#journalFilters .pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  journalFilter = pill.dataset.jfilter;
+  renderJournal();
+});
+
+function addJournal() {
+  const content = document.getElementById('jContent').value.trim();
+  if (!content) { alert('Write something'); return; }
+  state.journal.unshift({
+    type: document.getElementById('jType').value,
+    date: document.getElementById('jDate').value || today(),
+    content
+  });
+  saveState(); renderJournal();
+  document.getElementById('jContent').value = '';
+}
+
+function deleteJournal(idx) {
+  if (!confirm('Delete?')) return;
+  state.journal.splice(idx, 1);
+  saveState(); renderJournal();
+}
+
+function renderJournal() {
+  document.getElementById('jDate').value = today();
+  const filtered = journalFilter === 'all' ? state.journal : state.journal.filter(j => j.type === journalFilter);
+  const list = document.getElementById('journalList');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="card empty-state">No entries yet.</div>';
+    return;
+  }
+  const colorMap = { 'Breakthrough':'var(--success)', 'Mistake':'var(--danger)', 'Lesson Learned':'var(--warn)', 'Question to Investigate':'var(--info)', 'Idea':'var(--purple)' };
+  list.innerHTML = filtered.map(j => {
+    const tc = colorMap[j.type] || 'var(--accent)';
+    const origIdx = state.journal.indexOf(j);
+    return `<div class="journal-entry" style="border-left-color:${tc}">
+      <div class="journal-meta">
+        <span><span class="journal-type" style="color:${tc}">${escapeHtml(j.type)}</span> &middot; ${j.date}</span>
+        <button class="btn btn-sm btn-ghost" onclick="deleteJournal(${origIdx})">x</button>
+      </div>
+      <div class="journal-content">${escapeHtml(j.content)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== CHARTS ==================== */
+function renderMonthlyChart() {
+  const canvas = document.getElementById('monthlyChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.parentElement.clientWidth - 36;
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const months = {};
+  state.dailyLogs.forEach(l => {
+    const m = l.date.substring(0, 7);
+    if (!months[m]) months[m] = 0;
+    months[m] += safeNum(l.techH) + safeNum(l.finH) + safeNum(l.projH) + safeNum(l.revH);
+  });
+  const keys = Object.keys(months).sort();
+  const cs = getComputedStyle(document.documentElement);
+  if (!keys.length) {
+    ctx.fillStyle = cs.getPropertyValue('--text-3').trim();
+    ctx.font = '13px -apple-system, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Add daily logs to see monthly chart', w/2, h/2);
+    return;
+  }
+  const maxVal = Math.max(...Object.values(months), 1);
+  const barW = Math.min(50, (w - 60) / keys.length - 10);
+  const startX = 50;
+  keys.forEach((k, i) => {
+    const barH = (months[k] / maxVal) * (h - 50);
+    const x = startX + i * (barW + 10);
+    const y = h - 30 - barH;
+    const grad = ctx.createLinearGradient(x, y, x, h - 30);
+    grad.addColorStop(0, cs.getPropertyValue('--accent').trim());
+    grad.addColorStop(1, cs.getPropertyValue('--purple').trim());
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, barW, barH);
+    ctx.fillStyle = cs.getPropertyValue('--text-3').trim();
+    ctx.font = '10px -apple-system, "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(k, x + barW/2, h - 14);
+    ctx.fillStyle = cs.getPropertyValue('--text').trim();
+    ctx.font = 'bold 11px -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText(months[k].toFixed(0) + 'h', x + barW/2, y - 6);
+  });
+}
+
+function renderGrowthChart() {
+  const canvas = document.getElementById('growthChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.parentElement.clientWidth - 36;
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const weeks = {};
+  state.dailyLogs.forEach(l => {
+    const d = new Date(l.date);
+    const ws = new Date(d); ws.setDate(d.getDate() - d.getDay());
+    const wk = ws.toISOString().split('T')[0];
+    if (!weeks[wk]) weeks[wk] = { tech:0, fin:0, proj:0, rev:0 };
+    weeks[wk].tech += safeNum(l.techH);
+    weeks[wk].fin += safeNum(l.finH);
+    weeks[wk].proj += safeNum(l.projH);
+    weeks[wk].rev += safeNum(l.revH);
+  });
+  const keys = Object.keys(weeks).sort();
+  const cs = getComputedStyle(document.documentElement);
+  if (!keys.length) {
+    ctx.fillStyle = cs.getPropertyValue('--text-3').trim();
+    ctx.font = '13px -apple-system, "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Add daily logs to see weekly trend', w/2, h/2);
+    return;
+  }
+  const maxVal = Math.max(...keys.map(k => weeks[k].tech + weeks[k].fin + weeks[k].proj + weeks[k].rev), 1);
+  const barW = Math.min(36, (w - 60) / keys.length - 6);
+  const startX = 50;
+  const colors = [cs.getPropertyValue('--accent').trim(), cs.getPropertyValue('--success').trim(), cs.getPropertyValue('--warn').trim(), cs.getPropertyValue('--purple').trim()];
+
+  keys.forEach((k, i) => {
+    const wk = weeks[k];
+    const parts = [wk.tech, wk.fin, wk.proj, wk.rev];
+    let y = h - 30;
+    parts.forEach((p, pi) => {
+      const barH = (p / maxVal) * (h - 60);
+      y -= barH;
+      ctx.fillStyle = colors[pi];
+      ctx.fillRect(startX + i*(barW+6), y, barW, barH);
+    });
+    ctx.fillStyle = cs.getPropertyValue('--text-3').trim();
+    ctx.font = '9px -apple-system, "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('W'+(i+1), startX + i*(barW+6) + barW/2, h - 14);
+  });
+
+  const legendLabels = ['Tech','Finance','Project','Revision'];
+  let lx = 10;
+  legendLabels.forEach((l,i) => {
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(lx, 5, 10, 10);
+    ctx.fillStyle = cs.getPropertyValue('--text').trim();
+    ctx.font = '10px -apple-system, "Segoe UI", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(l, lx + 14, 13);
+    lx += 70;
+  });
+}
+
+/* ==================== EXPORT / IMPORT / RESET ==================== */
+function exportData() {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'career_os_v2_backup_' + today() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  } catch(e) { alert('Export failed: ' + e.message); }
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (typeof parsed !== 'object' || !parsed) throw new Error('Invalid format');
+      const migrated = migrateState(parsed);
+      // Sanity check
+      if (!migrated.roadmap || !migrated.skills) throw new Error('Missing core fields');
+      if (!confirm('Import will replace ALL current data. Continue?')) return;
+      state = migrated;
+      saveState(); renderAll();
+      alert('Imported successfully (v2 schema)');
+    } catch(err) { alert('Import failed: ' + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetData() {
+  if (!confirm('Reset ALL data? This deletes everything.')) return;
+  if (!confirm('FINAL WARNING: All progress, logs, projects, journal entries will be gone forever. Continue?')) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    state = getDefaultState();
+    saveState(); renderAll();
+    alert('Reset complete');
+  } catch(e) { alert('Reset failed: ' + e.message); }
+}
+
+/* ==================== KEYBOARD SHORTCUTS ==================== */
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+  if (e.altKey) {
+    const map = { '1':'dashboard','2':'roadmap','3':'daily','4':'weekly','5':'skills','6':'projects','7':'revision','8':'interview','9':'growth','0':'journal' };
+    const key = map[e.key];
+    if (key) { e.preventDefault(); document.querySelector(`.tab[data-tab="${key}"]`).click(); }
+  }
+});
+
+/* ==================== INIT ==================== */
+function renderAll() {
+  applyTheme();
+  renderFocus();
+  renderDashboard();
+  renderRoadmap();
+  renderDaily();
+  renderWeekly();
+  renderSkills();
+  renderProjects();
+  renderRevision();
+  renderInterview();
+  renderGrowth();
+  renderJournal();
+}
+
+window.addEventListener('resize', () => { renderMonthlyChart(); renderGrowthChart(); drawRadar(); });
+
+renderAll();
+</script>
+</body>
+</html>
